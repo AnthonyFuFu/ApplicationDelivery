@@ -1,0 +1,18 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: stock-observation
+  namespace: stock-observation
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: stock.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: stock-observation
+                port:
+                  number: 80

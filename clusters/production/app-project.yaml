@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: application-delivery
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  description: Application workloads managed by ApplicationDelivery
+
+  sourceRepos:
+    - https://github.com/AnthonyFuFu/ApplicationDelivery.git
+
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: chinese-artwork
+    - server: https://kubernetes.default.svc
+      namespace: holiday-dessert
+    - server: https://kubernetes.default.svc
+      namespace: stock-observation
+    - server: https://kubernetes.default.svc
+      namespace: transit-verse
+
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"
+
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace

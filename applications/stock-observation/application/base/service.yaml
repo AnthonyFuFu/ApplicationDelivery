@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: stock-observation
+  labels:
+    app.kubernetes.io/name: stock-observation
+    app.kubernetes.io/part-of: application-delivery
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: stock-observation
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: http

@@ -1,0 +1,6 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chinese-artwork-backend
+spec:
+  replicas: 1

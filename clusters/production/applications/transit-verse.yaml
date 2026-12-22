@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: transit-verse
+  namespace: argocd
+spec:
+  project: application-delivery
+
+  source:
+    repoURL: https://github.com/AnthonyFuFu/ApplicationDelivery.git
+    targetRevision: main
+    path: applications/transit-verse/application/production
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: transit-verse
+
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: false

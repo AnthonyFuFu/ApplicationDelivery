@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: chinese-artwork
+  namespace: argocd
+spec:
+  project: application-delivery
+
+  source:
+    repoURL: https://github.com/AnthonyFuFu/ApplicationDelivery.git
+    targetRevision: main
+    path: applications/chinese-artwork/backend/production
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: chinese-artwork
+
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: false

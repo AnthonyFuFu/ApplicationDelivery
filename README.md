@@ -291,5 +291,6 @@ Kubernetes 存取 NAS 的方式、網路路徑及權限尚待確認。不要將 
 - 機密資料管理方式。
 - 各應用程式的正式 Image 名稱、Namespace 及資源需求。
 - TransitVerse 是否使用必須由 Next.js Server 執行的功能。
+- Helm Chart 範例
 
 在上述設定確認前，範例中的網域、Image、Namespace 與其他 placeholder 不可視為正式設定。

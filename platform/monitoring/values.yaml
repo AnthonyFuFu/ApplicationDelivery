@@ -1,0 +1,65 @@
+grafana:
+  enabled: true
+
+  # Secret 必須先在 monitoring Namespace 建立。
+  # 不要將密碼明文寫入 Git。
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+
+  # 不將 Grafana 直接公開至網際網路。
+  ingress:
+    enabled: false
+
+  # 尚未設定持久儲存；Pod 重建後 Grafana 資料可能遺失。
+  persistence:
+    enabled: false
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+alertmanager:
+  enabled: false
+
+prometheus:
+  enabled: true
+
+  prometheusSpec:
+    replicas: 1
+    retention: 3d
+    retentionSize: 5GB
+    scrapeInterval: 60s
+
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
+
+prometheusOperator:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# K3s 預設不一定提供獨立可抓取的 etcd、controller-manager、
+# scheduler metrics endpoint，因此先停用這三項監控目標。
+kubeEtcd:
+  enabled: false
+
+kubeControllerManager:
+  enabled: false
+
+kubeScheduler:
+  enabled: false

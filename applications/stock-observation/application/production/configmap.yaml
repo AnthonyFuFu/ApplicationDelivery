@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: stock-observation-config
+  namespace: stock-observation
+data:
+  SPRING_PROFILES_ACTIVE: "production"

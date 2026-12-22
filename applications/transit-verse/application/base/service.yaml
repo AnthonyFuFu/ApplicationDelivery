@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: transit-verse
+  labels:
+    app.kubernetes.io/name: transit-verse
+    app.kubernetes.io/part-of: transit-verse
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: transit-verse
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: http

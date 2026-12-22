@@ -1,4 +1,4 @@
-# REPLACE_ME：stock.example.com 為範例網域，需換成正式子網域。
+# REPLACE_ME：stock.anthonyfu.duckdns.org 為範例網域，需換成正式子網域。
 # 憑證先使用 letsencrypt-staging 驗證流程，成功後改為 letsencrypt-production。
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -12,10 +12,10 @@ spec:
   ingressClassName: traefik
   tls:
     - hosts:
-        - stock.example.com
+        - stock.anthonyfu.duckdns.org
       secretName: stock-observation-tls
   rules:
-    - host: stock.example.com
+    - host: stock.anthonyfu.duckdns.org
       http:
         paths:
           - path: /

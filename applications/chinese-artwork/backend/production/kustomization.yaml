@@ -18,5 +18,5 @@ patches:
 # CI 發布新版本後，以 `kustomize edit set image` 更新 newTag（使用 Git commit SHA）
 images:
   - name: chinese-artwork-backend
-    newName: harbor.example.com/chinese-artwork/chinese-artwork-backend
+    newName: harbor.anthonyfu.duckdns.org/chinese-artwork/chinese-artwork-backend
     newTag: "1.0.0"

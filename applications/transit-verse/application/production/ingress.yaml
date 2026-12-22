@@ -1,4 +1,4 @@
-# REPLACE_ME：transit.example.com 為範例網域，需換成正式子網域。
+# REPLACE_ME：transit.anthonyfu.duckdns.org 為範例網域，需換成正式子網域。
 # 憑證先使用 letsencrypt-staging 驗證流程，成功後改為 letsencrypt-production。
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -10,10 +10,10 @@ spec:
   ingressClassName: traefik
   tls:
     - hosts:
-        - transit.example.com
+        - transit.anthonyfu.duckdns.org
       secretName: transit-verse-tls
   rules:
-    - host: transit.example.com
+    - host: transit.anthonyfu.duckdns.org
       http:
         paths:
           - path: /

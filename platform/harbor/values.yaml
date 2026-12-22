@@ -1,6 +1,6 @@
 # Harbor Helm Chart 1.20.0（Harbor v2.16）設定。
 #
-# 網址：https://harbor.example.com（scripts/configure.sh 依 DOMAIN 改寫）
+# 網址：https://harbor.anthonyfu.duckdns.org（scripts/configure.sh 依 DOMAIN 改寫）
 # 只允許區域網路連線（middleware.yaml），不對網際網路公開。
 #
 # 部署前必須先在 harbor Namespace 建立兩個 Secret（scripts/create-secrets.sh 會建立）：
@@ -17,13 +17,13 @@ expose:
       secretName: harbor-tls
   ingress:
     hosts:
-      core: harbor.example.com
+      core: harbor.anthonyfu.duckdns.org
     className: traefik
     annotations:
       cert-manager.io/cluster-issuer: letsencrypt-production
       traefik.ingress.kubernetes.io/router.middlewares: harbor-lan-only@kubernetescrd
 
-externalURL: https://harbor.example.com
+externalURL: https://harbor.anthonyfu.duckdns.org
 
 existingSecretAdminPassword: harbor-admin
 existingSecretAdminPasswordKey: HARBOR_ADMIN_PASSWORD

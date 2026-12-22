@@ -23,5 +23,5 @@ patches:
 # CI 發布新版本後，以 `kustomize edit set image` 更新 newTag（使用 Git commit SHA）
 images:
   - name: stock-observation
-    newName: harbor.example.com/stock-observation/stock-observation
+    newName: harbor.anthonyfu.duckdns.org/stock-observation/stock-observation
     newTag: "1.0.0"

@@ -68,11 +68,11 @@ spec:
                   key: MSSQL_SA_PASSWORD
           resources:
             requests:
-              cpu: 250m
-              memory: 2Gi
+              cpu: 100m
+              memory: 1Gi
             limits:
-              cpu: "2"
-              memory: 3Gi
+              cpu: "1"
+              memory: 2560Mi
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

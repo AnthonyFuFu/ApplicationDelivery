@@ -53,11 +53,11 @@ spec:
                 name: stock-observation-secrets
           resources:
             requests:
-              cpu: 100m
-              memory: 640Mi
+              cpu: 50m
+              memory: 512Mi
             limits:
               cpu: 500m
-              memory: 900Mi
+              memory: 768Mi
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

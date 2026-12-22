@@ -22,7 +22,7 @@
 
 | 項目 | 說明 |
 |------|------|
-| 部署電腦 | Ubuntu 24.04 LTS、**x86-64**（SQL Server 不支援 ARM）。記憶體建議 16 GB 以上（SQL Server 2 GB、Harbor 約 2 GB、監控 1.5 GB、其餘服務合計約 4 GB，此為估計值） |
+| 部署電腦 | Ubuntu 24.04 LTS、**x86-64**（SQL Server 不支援 ARM）。記憶體建議 16 GB 以上（應用程式與資料庫 limits 合計約 6.3 GB、監控約 1.3 GB，另需 Harbor 約 2 GB、Argo CD 與 K3s 約 1.5 GB，此為估計值）。系統碟建議 256 GB 以上，安裝 Ubuntu 時要把 `ubuntu-lv` 擴大到整顆磁碟 |
 | 固定區網 IP | 在路由器為部署電腦保留固定 IP，填入 `SERVER_LAN_IP` |
 | 網域 DNS | `chinese-artwork-api`、`holiday-dessert-api`、`stock`、`transit`、`harbor` 五個子網域的 A 記錄指向家中公網 IP（或以 `*.<DOMAIN>` 萬用記錄） |
 | 路由器 | TCP 80、443 轉送到部署電腦。**不要**轉送 6443（Kubernetes API）或 SSH |

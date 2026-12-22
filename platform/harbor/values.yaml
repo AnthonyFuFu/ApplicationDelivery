@@ -36,7 +36,7 @@ persistence:
   persistentVolumeClaim:
     registry:
       storageClass: local-path
-      size: 100Gi
+      size: 30Gi
     jobservice:
       jobLog:
         storageClass: local-path

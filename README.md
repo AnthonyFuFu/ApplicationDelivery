@@ -287,7 +287,7 @@ ApplicationDelivery/
 | 圖片、影片 | NAS（NFS 靜態 PV，`ReadWriteMany`、`Retain`） | 應用程式更新時新舊 Pod 可同時掛載，使用 RollingUpdate |
 | 資料庫 | 部署電腦本機磁碟（`local-path`） | 不放在 NFS，避免損壞與效能問題 |
 | 資料庫備份 | NAS `backups/<應用程式>/` | 每日 CronJob，保留 14 天 |
-| Harbor Image | 部署電腦本機磁碟（`local-path`，100Gi） | |
+| Harbor Image | 部署電腦本機磁碟（`local-path`，30Gi） | 部署電腦只有 238 GB；請在 Harbor 設定 Tag 保留規則（例如每個 Image 保留最近 10 版）並定期 GC |
 
 - NAS 的資料夾結構與權限見 [`docs/nas.md`](docs/nas.md)。
 - 匯入既有資料、手動備份與還原見 [`docs/database.md`](docs/database.md)。
@@ -368,7 +368,7 @@ ApplicationDelivery/
 
 仍需確認：
 
-- 部署電腦的作業系統與規格。腳本假設 Ubuntu 24.04、x86-64；requests / limits 為初始估計值，建議記憶體 16 GB 以上。
+- 部署電腦的作業系統與規格。腳本假設 Ubuntu 24.04、x86-64；requests / limits 為初始估計值，建議記憶體 16 GB 以上（目前部署電腦：i3-9100F 4 核、16 GB、238 GB NVMe）。
 - 是否具有公網 IP，或是否使用 CGNAT。
 - holidayDessert 使用的 OpenSearch、Kafka 是否需要部署（目前 `OPENSEARCH_IP` 為 `REPLACE_ME`）。
 - stock-observation 直播功能是否啟用，以及 RTMP / WebRTC 的對外方式。

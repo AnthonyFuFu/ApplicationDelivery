@@ -50,6 +50,8 @@ spec:
             - --character-set-server=utf8mb4
             - --collation-server=utf8mb4_unicode_ci
             - --default-time-zone=+08:00
+            # 單機記憶體有限：關閉 performance_schema 可省下約 200 MB
+            - --performance-schema=OFF
           ports:
             - name: mysql
               containerPort: 3306
@@ -74,11 +76,11 @@ spec:
                   key: MYSQL_PASSWORD
           resources:
             requests:
-              cpu: 100m
-              memory: 512Mi
+              cpu: 50m
+              memory: 384Mi
             limits:
-              cpu: "1"
-              memory: 1Gi
+              cpu: 500m
+              memory: 768Mi
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

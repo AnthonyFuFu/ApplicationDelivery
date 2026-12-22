@@ -18,11 +18,11 @@ grafana:
 
   resources:
     requests:
-      cpu: 100m
-      memory: 256Mi
+      cpu: 50m
+      memory: 128Mi
     limits:
-      cpu: 500m
-      memory: 512Mi
+      cpu: 300m
+      memory: 256Mi
 
 alertmanager:
   enabled: false
@@ -43,20 +43,20 @@ prometheus:
 
     resources:
       requests:
-        cpu: 250m
-        memory: 512Mi
+        cpu: 100m
+        memory: 384Mi
       limits:
-        cpu: "1"
-        memory: 1Gi
+        cpu: 500m
+        memory: 768Mi
 
 prometheusOperator:
   resources:
     requests:
-      cpu: 100m
-      memory: 128Mi
+      cpu: 50m
+      memory: 64Mi
     limits:
-      cpu: 500m
-      memory: 512Mi
+      cpu: 200m
+      memory: 256Mi
 
 # K3s 預設不一定提供獨立可抓取的 etcd、controller-manager、
 # scheduler metrics endpoint，因此先停用這三項監控目標。

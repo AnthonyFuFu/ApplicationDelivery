@@ -4,7 +4,7 @@ metadata:
   name: stock-observation
   labels:
     app.kubernetes.io/name: stock-observation
-    app.kubernetes.io/part-of: application-delivery
+    app.kubernetes.io/part-of: stock-observation
 spec:
   type: ClusterIP
   selector:

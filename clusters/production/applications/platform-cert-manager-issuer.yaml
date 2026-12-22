@@ -3,14 +3,31 @@ kind: Application
 metadata:
   name: platform-cert-manager-issuer
   namespace: argocd
+  annotations:
+    # 必須在 cert-manager（wave -1）安裝完 CRD 之後才同步
+    argocd.argoproj.io/sync-wave: "0"
 spec:
   project: platform
 
   source:
     repoURL: https://github.com/AnthonyFuFu/ApplicationDelivery.git
-    targetRevision: main
+    targetRevision: master
     path: platform/cert-manager
 
   destination:
     server: https://kubernetes.default.svc
     namespace: cert-manager
+
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: false
+    syncOptions:
+      # 第一次同步時 ClusterIssuer CRD 可能尚未建立，略過 dry-run 並靠 retry 重試
+      - SkipDryRunOnMissingResource=true
+    retry:
+      limit: 10
+      backoff:
+        duration: 15s
+        factor: 2
+        maxDuration: 5m

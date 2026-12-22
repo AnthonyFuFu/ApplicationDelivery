@@ -1,3 +1,12 @@
+# Let's Encrypt 憑證簽發者。
+#
+# 使用方式：
+#   1. 先用 letsencrypt-staging 驗證 DNS、路由器 80 port 與 HTTP-01 challenge 都正常
+#      （staging 憑證瀏覽器不信任，但沒有嚴格的申請次數限制）。
+#   2. 確認成功後，把各應用程式 ingress.yaml 的
+#      cert-manager.io/cluster-issuer 改成 letsencrypt-production。
+#
+# REPLACE_WITH_YOUR_EMAIL：Let's Encrypt 用來通知憑證到期的信箱，必須由使用者填入。
 apiVersion: cert-manager.io/v1
 kind: ClusterIssuer
 metadata:
@@ -8,6 +17,21 @@ spec:
     server: https://acme-staging-v02.api.letsencrypt.org/directory
     privateKeySecretRef:
       name: letsencrypt-staging-account-key
+    solvers:
+      - http01:
+          ingress:
+            ingressClassName: traefik
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-production
+spec:
+  acme:
+    email: REPLACE_WITH_YOUR_EMAIL
+    server: https://acme-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: letsencrypt-production-account-key
     solvers:
       - http01:
           ingress:

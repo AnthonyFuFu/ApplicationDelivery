@@ -4,3 +4,19 @@ metadata:
   name: holiday-dessert-backend
 spec:
   replicas: 1
+  # local-path 的 PVC 是 ReadWriteOnce：新舊 Pod 不能同時掛載同一個磁碟，
+  # 因此改為先停舊 Pod 再啟新 Pod（更新時會有短暫中斷）。
+  strategy:
+    type: Recreate
+    rollingUpdate: null
+  template:
+    spec:
+      containers:
+        - name: holiday-dessert-backend
+          volumeMounts:
+            - name: upload
+              mountPath: /data/upload
+      volumes:
+        - name: upload
+          persistentVolumeClaim:
+            claimName: holiday-dessert-upload

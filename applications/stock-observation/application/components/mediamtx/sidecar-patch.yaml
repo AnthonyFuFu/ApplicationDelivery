@@ -1,0 +1,37 @@
+# 以 sidecar 方式在同一個 Pod 內執行 MediaMTX。
+# stock-observation 的 LiveStreamService 寫死連到 http://localhost:8888 取得 HLS，
+# 同一個 Pod 內的容器共用 localhost，因此不需要修改程式就能代理直播。
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stock-observation
+spec:
+  template:
+    spec:
+      containers:
+        - name: mediamtx
+          # 版本與 stock-observation 專案內附的 mediamtx_v1.18.2 一致
+          image: bluenviron/mediamtx:1.18.2
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: rtmp
+              containerPort: 1935
+              protocol: TCP
+            - name: hls
+              containerPort: 8888
+              protocol: TCP
+            - name: webrtc
+              containerPort: 8889
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: "1"
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL

@@ -1,0 +1,14 @@
+# 後台上傳的影片（app.video.upload-dir）。
+# 目前使用 K3s 內建的 local-path；影片檔案較大，日後建議改放 NAS。
+# 容量為初始估計值，需依實際影片量確認。
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: stock-observation-videos
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 20Gi

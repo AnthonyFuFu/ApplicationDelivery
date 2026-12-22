@@ -25,7 +25,14 @@ spec:
         app.kubernetes.io/part-of: transit-verse
     spec:
       terminationGracePeriodSeconds: 45
+      # 不需要呼叫 Kubernetes API，不掛載 ServiceAccount Token
+      automountServiceAccountToken: false
       securityContext:
+        # Next.js 官方 Dockerfile 範例建立的 nextjs 使用者（UID 1001）
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
         seccompProfile:
           type: RuntimeDefault
       imagePullSecrets:
@@ -41,6 +48,9 @@ spec:
           envFrom:
             - configMapRef:
                 name: transit-verse-config
+            # TDX API 金鑰；只在伺服器端 /api/transit 使用，Secret 不放在 Git（見 secret.example.yaml）
+            - secretRef:
+                name: transit-verse-secrets
           resources:
             requests:
               cpu: 100m
@@ -53,6 +63,12 @@ spec:
             capabilities:
               drop:
                 - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            # Next.js 執行時會寫入圖片最佳化與資料快取
+            - name: next-cache
+              mountPath: /app/.next/cache
           startupProbe:
             tcpSocket:
               port: http
@@ -71,3 +87,9 @@ spec:
             periodSeconds: 20
             timeoutSeconds: 2
             failureThreshold: 3
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: next-cache
+          emptyDir:
+            sizeLimit: 1Gi

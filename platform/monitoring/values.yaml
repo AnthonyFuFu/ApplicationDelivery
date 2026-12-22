@@ -36,6 +36,11 @@ prometheus:
     retentionSize: 5GB
     scrapeInterval: 60s
 
+    # 讓 Prometheus 也能讀取其他 Namespace（例如各應用程式）建立的
+    # ServiceMonitor / PodMonitor，而不只限於本 Helm release 的標籤。
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+
     resources:
       requests:
         cpu: 250m
@@ -62,4 +67,8 @@ kubeControllerManager:
   enabled: false
 
 kubeScheduler:
+  enabled: false
+
+# K3s 將 kube-proxy 內嵌在 k3s 程序中，預設沒有可抓取的 metrics endpoint。
+kubeProxy:
   enabled: false

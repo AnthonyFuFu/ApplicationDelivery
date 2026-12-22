@@ -1,3 +1,5 @@
+# TransitVerse 使用 Next.js 伺服器端功能（/api/transit 以 TDX 金鑰取得即時列車資料），
+# 因此部署在 Kubernetes，不能改成 GitHub Pages 靜態匯出。
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -6,3 +8,5 @@ data:
   NODE_ENV: "production"
   PORT: "3000"
   HOSTNAME: "0.0.0.0"
+  TZ: "Asia/Taipei"
+  NEXT_TELEMETRY_DISABLED: "1"

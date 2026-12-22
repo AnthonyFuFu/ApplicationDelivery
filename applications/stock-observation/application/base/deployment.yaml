@@ -4,7 +4,7 @@ metadata:
   name: stock-observation
   labels:
     app.kubernetes.io/name: stock-observation
-    app.kubernetes.io/part-of: application-delivery
+    app.kubernetes.io/part-of: stock-observation
 spec:
   replicas: 1
   minReadySeconds: 3
@@ -22,44 +22,54 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: stock-observation
+        app.kubernetes.io/part-of: stock-observation
     spec:
-      restartPolicy: Always
-      dnsPolicy: ClusterFirst
       terminationGracePeriodSeconds: 45
+      # 不需要呼叫 Kubernetes API，不掛載 ServiceAccount Token
+      automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
-        runAsGroup: 3000
-        fsGroup: 2000
+        runAsGroup: 1000
+        fsGroup: 1000
         seccompProfile:
           type: RuntimeDefault
       imagePullSecrets:
         - name: harbor-registry
       containers:
         - name: stock-observation
-          image: harbor.example.com/stock-observation/stock-observation:1.0.0
+          # 實際 Image 位置與版本由 production/kustomization.yaml 的 images 設定
+          image: stock-observation
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 8080
               protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: stock-observation-config
+            # 資料庫帳密、Finnhub API Key；Secret 不放在 Git（見 secret.example.yaml）
+            - secretRef:
+                name: stock-observation-secrets
           resources:
             requests:
               cpu: 100m
-              memory: 629Mi
+              memory: 640Mi
             limits:
               cpu: 500m
               memory: 900Mi
           securityContext:
             allowPrivilegeEscalation: false
-            privileged: false
-            readOnlyRootFilesystem: false
-            runAsNonRoot: true
-            runAsUser: 1000
-            runAsGroup: 3000
             capabilities:
               drop:
                 - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            # logback-spring.xml 會寫入工作目錄下的 logs/（Image 的 WORKDIR 為 /app）
+            - name: logs
+              mountPath: /app/logs
+          # 應用程式尚未加入 Spring Boot Actuator，先以 TCP 檢查
           startupProbe:
             tcpSocket:
               port: http
@@ -78,3 +88,11 @@ spec:
             periodSeconds: 20
             timeoutSeconds: 2
             failureThreshold: 3
+      volumes:
+        # 影片上傳時 WebFlux multipart 的暫存檔
+        - name: tmp
+          emptyDir:
+            sizeLimit: 4Gi
+        - name: logs
+          emptyDir:
+            sizeLimit: 1Gi

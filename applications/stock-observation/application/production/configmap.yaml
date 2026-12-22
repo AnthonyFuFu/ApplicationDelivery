@@ -1,7 +1,22 @@
+# 非機密的執行設定。資料庫帳密與 Finnhub API Key 請放在 stock-observation-secrets。
+#
+# 環境變數名稱採 Spring Boot 綁定規則：. 轉 _、去掉 -、全部大寫，
+# 例如 app.video.upload-dir → APP_VIDEO_UPLOADDIR。
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: stock-observation-config
-  namespace: stock-observation
 data:
+  # stock-observation 的 application.yml 沒有 profile 區段，這裡只作為標示用
   SPRING_PROFILES_ACTIVE: "production"
+  TZ: "Asia/Taipei"
+  JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError"
+  # 在 Traefik 後面時，依 X-Forwarded-* 判斷原始的 https 與網域
+  SERVER_FORWARDHEADERSSTRATEGY: "framework"
+
+  # REPLACE_ME：PostgreSQL 的實際位置尚待確認
+  SPRING_R2DBC_URL: "r2dbc:postgresql://REPLACE_ME_DB_HOST:5432/stockdb"
+
+  # 預設的 src/main/resources/videos 在容器中不存在，改寫到 PVC
+  APP_VIDEO_UPLOADDIR: "/data/videos"
+  LOG_FILE: "/app/logs/stock-observation.log"

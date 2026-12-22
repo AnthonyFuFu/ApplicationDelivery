@@ -1,0 +1,11 @@
+# stock-observation 的所有頁面與 API 都在 /api 底下（spring.webflux.base-path），
+# 直接開啟網域根目錄會是 404。這個 Traefik Middleware 把 / 導向首頁。
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: root-redirect
+spec:
+  redirectRegex:
+    regex: ^https?://([^/]+)/?$
+    replacement: https://${1}/api/index.html
+    permanent: false

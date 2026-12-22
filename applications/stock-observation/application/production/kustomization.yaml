@@ -7,7 +7,20 @@ resources:
   - ../base
   - namespace.yaml
   - configmap.yaml
+  - pvc.yaml
+  - middleware.yaml
   - ingress.yaml
+  # secret.example.yaml 只是範例，刻意不列在這裡
 
 patches:
   - path: deployment-patch.yaml
+
+# 直播功能需要 MediaMTX。確認要啟用時取消註解（見 ../components/mediamtx/README.md）
+# components:
+#   - ../components/mediamtx
+
+# CI 發布新版本後，以 `kustomize edit set image` 更新 newTag（使用 Git commit SHA）
+images:
+  - name: stock-observation
+    newName: harbor.example.com/stock-observation/stock-observation
+    newTag: "1.0.0"

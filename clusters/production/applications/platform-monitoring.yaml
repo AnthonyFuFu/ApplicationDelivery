@@ -3,6 +3,8 @@ kind: Application
 metadata:
   name: platform-monitoring
   namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
 spec:
   project: platform
 
@@ -16,7 +18,7 @@ spec:
           - $values/platform/monitoring/values.yaml
 
     - repoURL: https://github.com/AnthonyFuFu/ApplicationDelivery.git
-      targetRevision: main
+      targetRevision: master
       ref: values
 
   destination:

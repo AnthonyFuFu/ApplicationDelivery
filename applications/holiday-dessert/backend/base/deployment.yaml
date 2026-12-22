@@ -24,10 +24,14 @@ spec:
         app.kubernetes.io/name: holiday-dessert-backend
         app.kubernetes.io/part-of: holiday-dessert
     spec:
-      restartPolicy: Always
-      dnsPolicy: ClusterFirst
       terminationGracePeriodSeconds: 45
+      # 不需要呼叫 Kubernetes API，不掛載 ServiceAccount Token
+      automountServiceAccountToken: false
       securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
         seccompProfile:
           type: RuntimeDefault
       imagePullSecrets:
@@ -43,6 +47,9 @@ spec:
           envFrom:
             - configMapRef:
                 name: holiday-dessert-config
+            # 密碼、金鑰等機密資料；Secret 不放在 Git，需先在叢集建立（見 secret.example.yaml）
+            - secretRef:
+                name: holiday-dessert-secrets
           resources:
             requests:
               cpu: 100m
@@ -55,6 +62,13 @@ spec:
             capabilities:
               drop:
                 - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: logs
+              mountPath: /app/logs
+          # 應用程式尚未加入 Spring Boot Actuator，先以 TCP 檢查；
+          # 加入 actuator 後建議改成 httpGet /holidayDessert/actuator/health/{liveness,readiness}
           startupProbe:
             tcpSocket:
               port: http
@@ -73,3 +87,11 @@ spec:
             periodSeconds: 20
             timeoutSeconds: 2
             failureThreshold: 3
+      volumes:
+        # Tomcat 暫存檔、multipart 上傳暫存
+        - name: tmp
+          emptyDir: {}
+        # 檔案日誌；正式環境以 stdout 為主，由 kubectl logs / 監控系統收集
+        - name: logs
+          emptyDir:
+            sizeLimit: 1Gi

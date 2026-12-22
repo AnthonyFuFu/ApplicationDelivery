@@ -1,8 +1,12 @@
+# 非機密的執行設定。資料庫連線字串請放在 chinese-artwork-secrets（見 secret.example.yaml）。
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: chinese-artwork-config
-  namespace: chinese-artwork
 data:
   ASPNETCORE_ENVIRONMENT: Production
-  ASPNETCORE_URLS: http://+:8080
+  ASPNETCORE_HTTP_PORTS: "8080"
+  TZ: "Asia/Taipei"
+  # 在 Traefik 後面時，依 X-Forwarded-Proto / X-Forwarded-For 判斷原始的 https 與用戶端 IP，
+  # 避免 UseHttpsRedirection 與 Cookie 驗證誤判成 http
+  ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"

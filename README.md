@@ -49,14 +49,27 @@
 
 ## 專案部署規劃
 
-| 專案 | 技術與架構 | 預計部署方式 |
-|---|---|---|
-| Chinese Artwork 前端 | Angular，前後端分離 | GitHub Pages |
-| Chinese Artwork 後端 | .NET，提供 API 與後台管理頁面 | Kubernetes |
-| Holiday Dessert 前端 | Vue，前後端分離 | GitHub Pages |
-| Holiday Dessert 後端 | Java / Spring Boot，提供 API 與後台管理頁面 | Kubernetes |
-| Stock Observation | Java / Spring WebFlux，前後端不分離 | Kubernetes |
-| TransitVerse | Next.js | 預設規劃部署於 Kubernetes；確認可靜態匯出後，再評估 GitHub Pages |
+| 專案 | Repository | 技術與架構 | 部署方式 | 部署設定 |
+|---|---|---|---|---|
+| Chinese Artwork 前端 | [chinese_artwork_angular](https://github.com/AnthonyFuFu/chinese_artwork_angular) | Angular，前後端分離 | GitHub Pages（已部署） | 不在本 Repository |
+| Chinese Artwork 後端 | [chineseArtwork](https://github.com/AnthonyFuFu/chineseArtwork) | .NET 8，提供 API 與後台管理頁面，SQL Server | Kubernetes | [`applications/chinese-artwork/backend`](applications/chinese-artwork/backend) |
+| Holiday Dessert 前端 | [holiday_dessert_vue](https://github.com/AnthonyFuFu/holiday_dessert_vue) | Vue 3，前後端分離 | GitHub Pages（尚未設定部署） | 不在本 Repository |
+| Holiday Dessert 後端 | [holidayDessert](https://github.com/AnthonyFuFu/holidayDessert) | Java 17 / Spring Boot 3，提供 API 與後台管理頁面，MySQL、Redis | Kubernetes | [`applications/holiday-dessert/backend`](applications/holiday-dessert/backend) |
+| Stock Observation | [stock-observation](https://github.com/AnthonyFuFu/stock-observation) | Java 21 / Spring WebFlux，前後端不分離，PostgreSQL | Kubernetes | [`applications/stock-observation/application`](applications/stock-observation/application) |
+| TransitVerse | [TransitVerse](https://github.com/AnthonyFuFu/TransitVerse) | Next.js 16，使用伺服器端 API（`/api/transit`） | Kubernetes | [`applications/transit-verse/application`](applications/transit-verse/application) |
+
+所有 Repository 的預設分支皆為 `master`，本 Repository 也是：[AnthonyFuFu/ApplicationDelivery](https://github.com/AnthonyFuFu/ApplicationDelivery)。
+
+TransitVerse 的 `/api/transit` 會在伺服器端使用 TDX 金鑰取得即時列車資料，無法靜態匯出，因此確定部署在 Kubernetes。
+
+### Image 與 Kubernetes 對照
+
+| 應用程式 | Harbor Image（`harbor.example.com` 待替換） | Namespace | Port | 機密資料 Secret | 持久儲存 |
+|---|---|---|---|---|---|
+| chinese-artwork | `chinese-artwork/chinese-artwork-backend` | `chinese-artwork` | 8080 | `chinese-artwork-secrets` | `chinese-artwork-data`：上傳圖片、Data Protection 金鑰 |
+| holiday-dessert | `holiday-dessert/holiday-dessert-backend` | `holiday-dessert` | 8080（context path `/holidayDessert`） | `holiday-dessert-secrets` | `holiday-dessert-upload`：後台上傳檔案 |
+| stock-observation | `stock-observation/stock-observation` | `stock-observation` | 8080（base path `/api`） | `stock-observation-secrets` | `stock-observation-videos`：上傳影片 |
+| transit-verse | `transit-verse/transit-verse` | `transit-verse` | 3000 | `transit-verse-secrets` | 無 |
 
 以上是目前的部署規劃。若專案架構或部署方式改變，請同步更新本文件及相關部署設定。
 
@@ -177,31 +190,40 @@ Kubernetes 從 Harbor 拉取 Image 並更新應用程式
 ApplicationDelivery/
 ├── AGENTS.md
 ├── README.md
+├── .github/workflows/
+│   └── validate.yml            # 檢查所有設定能建置並符合 Kubernetes schema
 ├── bootstrap/
-│   └── root-application.yaml
+│   └── root-application.yaml   # 手動套用一次，之後由 Argo CD 管理其他資源
 ├── clusters/
-│   └── production/
+│   └── production/             # AppProject 與各 Argo CD Application
 ├── platform/
-│   ├── cert-manager/
-│   ├── gateway/
-│   └── monitoring/
-└── applications/
-    ├── chinese-artwork/
-    │   └── backend/
-    │       ├── base/
-    │       └── production/
-    ├── holiday-dessert/
-    │   └── backend/
-    │       ├── base/
-    │       └── production/
-    ├── stock-observation/
-    │   └── application/
-    │       ├── base/
-    │       └── production/
-    └── transit-verse/
-        └── application/
-            ├── base/
-            └── production/
+│   ├── cert-manager/           # cert-manager Helm values、ClusterIssuer
+│   ├── gateway/                # K3s 內建 Traefik 的說明
+│   └── monitoring/             # kube-prometheus-stack Helm values
+├── applications/
+│   ├── chinese-artwork/
+│   │   └── backend/
+│   │       ├── base/
+│   │       └── production/
+│   ├── holiday-dessert/
+│   │   └── backend/
+│   │       ├── base/
+│   │       └── production/
+│   ├── stock-observation/
+│   │   └── application/
+│   │       ├── base/
+│   │       ├── components/mediamtx/   # 選用：直播用 MediaMTX sidecar
+│   │       └── production/
+│   └── transit-verse/
+│       └── application/
+│           ├── base/
+│           └── production/
+├── templates/github-actions/
+│   └── harbor-release.yml      # 給應用程式 Repository 使用的發布範本
+├── scripts/
+│   └── validate.sh             # 本機與 CI 共用的檢查腳本
+└── docs/
+    └── bootstrap.md            # 首次部署步驟、建立 Secret、驗證與回復
 ```
 
 目錄用途：
@@ -214,6 +236,8 @@ ApplicationDelivery/
 - `platform/`：供多個應用程式共用的平台服務。
 - `clusters/production/`：正式叢集的組裝或叢集層設定。
 - `bootstrap/`：建立 Argo CD 管理關係所需的初始設定。
+- `secret.example.yaml`：機密資料範例，**不會被套用**，真實 Secret 依 [`docs/bootstrap.md`](docs/bootstrap.md) 在叢集中建立。
+- `templates/`：放在各應用程式 Repository 使用的範本，本 Repository 不會執行。
 
 部署在 GitHub Pages 的前端不需要在本 Repository 中建立 Kubernetes Deployment。前端的 GitHub Actions 工作流程應留在前端自己的 Repository。
 
@@ -278,19 +302,54 @@ Kubernetes 存取 NAS 的方式、網路路徑及權限尚待確認。不要將 
 
 ---
 
+## 開始部署前
+
+- 首次部署步驟：[`docs/bootstrap.md`](docs/bootstrap.md)
+- 應用程式的發布流程範本：[`templates/github-actions/harbor-release.yml`](templates/github-actions/harbor-release.yml)
+- 本機檢查設定：`./scripts/validate.sh`（需要 `kustomize` 與 `kubeconform`）
+
+---
+
+## 應用程式 Repository 需配合調整
+
+下列項目在應用程式自己的 Repository，本 Repository 無法代替完成：
+
+| Repository | 需要調整 | 原因 |
+|---|---|---|
+| chineseArtwork | 新增 `Dockerfile` | 目前沒有 Dockerfile，無法建置 Image |
+| chineseArtwork | `Program.cs` 加入 `app.UseAuthentication()` | 缺少這行時 Cookie 登入不會生效，後台頁面會一直導回登入頁 |
+| chineseArtwork | 加入 CORS 設定 | Angular 前端（`https://anthonyfufu.github.io`）跨網域呼叫 API 需要 |
+| chineseArtwork | 註冊 `IImageService` | 未註冊時 `/api/image/upload` 會失敗 |
+| chinese_artwork_angular | 新增正式環境的 `environment` 設定 | 目前 `baseUrl` 寫死 `http://localhost:8080` |
+| holidayDessert | `AllowedOrigin` 改為從設定讀取 | CORS 與 WebSocket 來源寫死 `localhost:8080`、`localhost:8081`，需加入 `https://anthonyfufu.github.io` |
+| holidayDessert | `application.yml` 的 `spring.profiles.active: mac` 改為不預設 | 部署時雖可由環境變數覆蓋，但預設指向個人開發機容易出錯 |
+| holidayDessert | Dockerfile 安裝 Tesseract | OCR 功能需要原生函式庫與 `tessdata`，目前 Alpine Image 沒有 |
+| holiday_dessert_vue | 新增 GitHub Pages 部署，`BACKEND_URL` 改用環境變數 | 目前 CI 只上傳建置產物；API 位址寫死 `localhost:8080` |
+| stock-observation | 從 `application.yml` 移除 Finnhub 金鑰並重新產生 | 金鑰已提交到公開 Repository；改由 Secret 提供 |
+| stock-observation | CI 由推送 GHCR 改為推送 Harbor | 目前推送至 `ghcr.io` |
+| TransitVerse | 新增 `Dockerfile`，`next.config.ts` 加上 `output: "standalone"` | 目前沒有 Dockerfile；standalone 輸出可大幅縮小 Image |
+| 全部 Java 應用程式 | 加入 Spring Boot Actuator | 目前健康檢查只能用 TCP；有 Actuator 後可改用 HTTP health 與 Prometheus 指標 |
+
+---
+
 ## 尚待確認的設定
 
-下列項目尚未在本文件中填入正式值：
+下列項目尚未填入正式值，目前以 placeholder 表示：
 
-- 正式網域及各應用程式子網域。
-- 伺服器作業系統、CPU、記憶體與磁碟規格。
+- 正式網域及各應用程式子網域（目前為 `*.example.com`）。
+- Let's Encrypt 通知信箱（`REPLACE_WITH_YOUR_EMAIL`）。
+- Harbor 網址（目前為 `harbor.example.com`）及 GitHub Actions Runner 連線方式。
+- 伺服器作業系統、CPU、記憶體與磁碟規格；目前的 requests / limits 為初始估計值。
 - 是否具有公網 IP，或是否使用 CGNAT。
-- Kubernetes 使用的 Gateway / Ingress Controller。
-- Harbor 的網址及 Runner 連線方式。
-- NAS 使用的共享協定與 Kubernetes 掛載方式。
-- 機密資料管理方式。
-- 各應用程式的正式 Image 名稱、Namespace 及資源需求。
-- TransitVerse 是否使用必須由 Next.js Server 執行的功能。
-- Helm Chart 範例
+- MySQL、Redis、PostgreSQL、SQL Server 的部署位置（`REPLACE_ME_DB_HOST` 等）。
+- NAS 使用的共享協定與 Kubernetes 掛載方式；目前 PVC 使用 `local-path`。
+- 機密資料管理方式；目前以手動建立 Secret 為主。
+- stock-observation 直播功能是否啟用，以及 RTMP / WebRTC 的對外方式。
 
-在上述設定確認前，範例中的網域、Image、Namespace 與其他 placeholder 不可視為正式設定。
+已確認的項目：
+
+- Gateway / Ingress：使用 K3s 內建 Traefik（見 [`platform/gateway/README.md`](platform/gateway/README.md)）。
+- TransitVerse：需要 Next.js Server，部署在 Kubernetes。
+- 設定工具：應用程式使用 Kustomize；平台元件使用 Argo CD 引用 Helm Chart。
+
+在上述設定確認前，範例中的網域、Image 與其他 placeholder 不可視為正式設定。

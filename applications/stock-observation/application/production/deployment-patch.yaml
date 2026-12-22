@@ -4,10 +4,18 @@ metadata:
   name: stock-observation
 spec:
   replicas: 1
+  # local-path 的 PVC 是 ReadWriteOnce，新舊 Pod 不能同時掛載，更新時先停舊 Pod 再啟新 Pod。
+  strategy:
+    type: Recreate
+    rollingUpdate: null
   template:
     spec:
       containers:
         - name: stock-observation
-          envFrom:
-            - configMapRef:
-                name: stock-observation-config
+          volumeMounts:
+            - name: videos
+              mountPath: /data/videos
+      volumes:
+        - name: videos
+          persistentVolumeClaim:
+            claimName: stock-observation-videos

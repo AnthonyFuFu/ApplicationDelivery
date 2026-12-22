@@ -1,11 +1,19 @@
+# REPLACE_ME：transit.example.com 為範例網域，需換成正式子網域。
+# 憑證先使用 letsencrypt-staging 驗證流程，成功後改為 letsencrypt-production。
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: transit-verse
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-staging
 spec:
   ingressClassName: traefik
+  tls:
+    - hosts:
+        - transit.example.com
+      secretName: transit-verse-tls
   rules:
-    - host: transit-verse.example.com
+    - host: transit.example.com
       http:
         paths:
           - path: /

@@ -25,7 +25,14 @@ spec:
         app.kubernetes.io/part-of: chinese-artwork
     spec:
       terminationGracePeriodSeconds: 45
+      # 不需要呼叫 Kubernetes API，不掛載 ServiceAccount Token
+      automountServiceAccountToken: false
       securityContext:
+        # .NET 8 以後的官方 Image 內建非 root 使用者 app（UID 1654）
+        runAsNonRoot: true
+        runAsUser: 1654
+        runAsGroup: 1654
+        fsGroup: 1654
         seccompProfile:
           type: RuntimeDefault
       imagePullSecrets:
@@ -41,6 +48,9 @@ spec:
           envFrom:
             - configMapRef:
                 name: chinese-artwork-config
+            # 資料庫連線字串等機密資料；Secret 不放在 Git（見 secret.example.yaml）
+            - secretRef:
+                name: chinese-artwork-secrets
           resources:
             requests:
               cpu: 100m
@@ -53,6 +63,9 @@ spec:
             capabilities:
               drop:
                 - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
           startupProbe:
             tcpSocket:
               port: http
@@ -71,3 +84,6 @@ spec:
             periodSeconds: 20
             timeoutSeconds: 2
             failureThreshold: 3
+      volumes:
+        - name: tmp
+          emptyDir: {}

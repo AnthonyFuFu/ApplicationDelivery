@@ -1,0 +1,16 @@
+# 後台上傳的商品圖片等檔案。
+#
+# 目前使用 K3s 內建的 local-path（存在伺服器本機磁碟）。
+# 日後改放 NAS 時，換成 NFS CSI Driver 建立的 StorageClass，並先搬移既有檔案。
+# 容量為初始估計值，需依實際檔案量確認。
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: holiday-dessert-upload
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 5Gi

@@ -1,7 +1,36 @@
+# 非機密的執行設定。機密資料請放在 holiday-dessert-secrets（見 secret.example.yaml）。
+#
+# holidayDessert 的 application.yml 只有各台開發機的 profile（mac、local…），
+# 沒有正式環境 profile，而且預設 active 是 mac。
+# 因此這裡把 profile 設成 prod（不存在於 application.yml，等於只使用共用設定），
+# 再用環境變數補上原本只寫在開發機 profile 裡的必要設定。
+#
+# 標示 REPLACE_ME 的值必須由使用者確認後填入。
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: holiday-dessert-config
 data:
   SERVER_PORT: "8080"
-  SPRING_PROFILES_ACTIVE: "production"
+  # 要啟用 Kafka 搶票訂單流程時改成 "prod,kafka"，並設定 SPRING_KAFKA_BOOTSTRAPSERVERS
+  SPRING_PROFILES_ACTIVE: "prod"
+  TZ: "Asia/Taipei"
+
+  # 讓 JVM 依容器記憶體上限計算 Heap，避免超出 limits 被 OOMKilled
+  JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError"
+
+  # 在 Traefik 後面時，依 X-Forwarded-* 判斷原始的 https 與網域
+  SERVER_FORWARDHEADERSSTRATEGY: "framework"
+
+  # ---- 原本只寫在開發機 profile 的必要設定（@Value 沒有預設值，缺少會啟動失敗）----
+  WEB_PATH: "https://holiday-dessert-api.example.com/"     # REPLACE_ME：正式 API 網址
+  USER_WEBBASE: "/app"
+  ADMIN_UPLOAD_FILE_PATH: "/data/upload/"                  # 對應 pvc.yaml 掛載的目錄
+  LOGBACK_LOGDIR: "/app/logs"
+  LOGGING_FILE_PATH: "/app/logs"
+
+  # ---- 相依服務位址（REPLACE_ME：資料庫與 Redis 的實際位置尚待確認）----
+  SPRING_DATASOURCE_URL: "jdbc:mysql://REPLACE_ME_DB_HOST:3306/holiday_dessert?serverTimezone=Asia/Taipei"
+  SPRING_DATA_REDIS_HOST: "REPLACE_ME_REDIS_HOST"
+  SPRING_DATA_REDIS_PORT: "6379"
+  OPENSEARCH_IP: "REPLACE_ME_OPENSEARCH_HOST"

@@ -1,0 +1,43 @@
+# 檢查部署設定是否能正確建置，並符合 Kubernetes schema。
+# 只做靜態檢查，不連線到任何叢集，也不需要任何機密資料。
+name: Validate manifests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  KUSTOMIZE_VERSION: "5.8.3"
+  KUBECONFORM_VERSION: "0.8.0"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install kustomize and kubeconform
+        run: |
+          set -euo pipefail
+          curl -sSL "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv${KUSTOMIZE_VERSION}/kustomize_v${KUSTOMIZE_VERSION}_linux_amd64.tar.gz" | tar xz -C /usr/local/bin kustomize
+          curl -sSL "https://github.com/yannh/kubeconform/releases/download/v${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" | tar xz -C /usr/local/bin kubeconform
+
+      - name: Build and validate
+        run: ./scripts/validate.sh
+
+      - name: Check that no real secrets are committed
+        run: |
+          set -euo pipefail
+          # 正式設定中不應出現 kind: Secret；Secret 只能以 *.example.yaml 範例存在
+          if grep -rlE '^kind:\s*Secret\s*$' --include='*.yaml' applications platform clusters bootstrap \
+               | grep -v '\.example\.yaml$'; then
+            echo "::error::發現 Secret 資源，請改用 *.example.yaml 範例並在叢集中另外建立"
+            exit 1
+          fi

@@ -4,3 +4,23 @@ metadata:
   name: chinese-artwork-backend
 spec:
   replicas: 1
+  # local-path 的 PVC 是 ReadWriteOnce，新舊 Pod 不能同時掛載，更新時先停舊 Pod 再啟新 Pod。
+  strategy:
+    type: Recreate
+    rollingUpdate: null
+  template:
+    spec:
+      containers:
+        - name: chinese-artwork-backend
+          volumeMounts:
+            - name: data
+              mountPath: /app/wwwroot/upload
+              subPath: upload
+            # 官方 Image 的 HOME 為 /home/app，未另外設定時金鑰預設存放於此
+            - name: data
+              mountPath: /home/app/.aspnet/DataProtection-Keys
+              subPath: dataprotection-keys
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: chinese-artwork-data

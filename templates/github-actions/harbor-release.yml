@@ -1,0 +1,121 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# 範本：放在「應用程式 Repository」的 .github/workflows/harbor-release.yml
+#
+# 流程：建置 Docker Image → 推送至 Harbor（tag = Git commit SHA）
+#      → 在 ApplicationDelivery 開 Pull Request 更新 Image 版本
+#      → PR 合併後由 Argo CD 同步到 Kubernetes
+#
+# 本 workflow 不會直接操作 Kubernetes 叢集。
+#
+# 使用前需在應用程式 Repository 設定：
+#
+#   Variables（Settings → Secrets and variables → Actions → Variables）
+#     HARBOR_REGISTRY        Harbor 網址，例如 harbor.example.com（REPLACE_ME）
+#
+#   Secrets
+#     HARBOR_USERNAME        Harbor Robot Account 名稱（只給該 Harbor project 的 push 權限）
+#     HARBOR_PASSWORD        Harbor Robot Account 密碼
+#     DELIVERY_REPO_TOKEN    只限 AnthonyFuFu/ApplicationDelivery 的 fine-grained token，
+#                            權限：Contents 與 Pull requests 讀寫
+#
+# 並依專案修改下方 env 的三個值（對照表見 ApplicationDelivery/README.md）。
+#
+# ⚠️ Harbor 若只在家中網路，GitHub-hosted runner 連不到，需改用 self-hosted runner，
+#    並先閱讀 ApplicationDelivery/AGENTS.md「GitHub Actions 與 Harbor 安全原則」。
+# ─────────────────────────────────────────────────────────────────────────────
+name: Release image to Harbor
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 同一時間只跑一個發布，避免較舊的 commit 覆蓋較新的版本
+concurrency:
+  group: harbor-release
+  cancel-in-progress: false
+
+env:
+  # Harbor project / repository 名稱，例如 holiday-dessert/holiday-dessert-backend
+  IMAGE_REPOSITORY: REPLACE_ME_PROJECT/REPLACE_ME_IMAGE
+  # Kustomize images 區段中的 name，例如 holiday-dessert-backend
+  KUSTOMIZE_IMAGE_NAME: REPLACE_ME_IMAGE
+  # ApplicationDelivery 內的 production 目錄，例如 applications/holiday-dessert/backend/production
+  DELIVERY_PATH: applications/REPLACE_ME/production
+
+jobs:
+  release:
+    # Harbor 在私人網路時改成 self-hosted runner 的 label
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # ── Java（Spring Boot）專案：Dockerfile 只複製 target/*.jar，需先打包 ──
+      # - name: Set up JDK
+      #   uses: actions/setup-java@v4
+      #   with:
+      #     distribution: temurin
+      #     java-version: "17"        # holidayDessert：17；stock-observation：21
+      #     cache: maven
+      # - name: Package
+      #   run: ./mvnw -B package -DskipTests
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Harbor
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ vars.HARBOR_REGISTRY }}
+          username: ${{ secrets.HARBOR_USERNAME }}
+          password: ${{ secrets.HARBOR_PASSWORD }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          # 正式環境只使用不可變的 commit SHA，不依賴 latest
+          tags: ${{ vars.HARBOR_REGISTRY }}/${{ env.IMAGE_REPOSITORY }}:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+
+      - name: Checkout ApplicationDelivery
+        uses: actions/checkout@v4
+        with:
+          repository: AnthonyFuFu/ApplicationDelivery
+          ref: master
+          token: ${{ secrets.DELIVERY_REPO_TOKEN }}
+          path: delivery
+
+      - name: Install kustomize
+        run: |
+          curl -sSL "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.8.3/kustomize_v5.8.3_linux_amd64.tar.gz" \
+            | tar xz -C /usr/local/bin kustomize
+
+      - name: Open pull request to update image tag
+        working-directory: delivery
+        env:
+          GH_TOKEN: ${{ secrets.DELIVERY_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          short_sha="${GITHUB_SHA::7}"
+          branch="release/${KUSTOMIZE_IMAGE_NAME}-${short_sha}"
+
+          (cd "${DELIVERY_PATH}" && kustomize edit set image \
+            "${KUSTOMIZE_IMAGE_NAME}=${{ vars.HARBOR_REGISTRY }}/${IMAGE_REPOSITORY}:${GITHUB_SHA}")
+
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "${branch}"
+          git commit -am "deploy(${KUSTOMIZE_IMAGE_NAME}): ${short_sha}"
+          git push origin "${branch}"
+
+          gh pr create --base master --head "${branch}" \
+            --title "deploy(${KUSTOMIZE_IMAGE_NAME}): ${short_sha}" \
+            --body "來源：${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}"

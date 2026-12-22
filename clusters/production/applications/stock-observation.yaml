@@ -3,12 +3,15 @@ kind: Application
 metadata:
   name: stock-observation
   namespace: argocd
+  annotations:
+    # 平台元件（cert-manager、ClusterIssuer）先同步，再同步應用程式
+    argocd.argoproj.io/sync-wave: "1"
 spec:
   project: application-delivery
 
   source:
     repoURL: https://github.com/AnthonyFuFu/ApplicationDelivery.git
-    targetRevision: main
+    targetRevision: master
     path: applications/stock-observation/application/production
 
   destination:
@@ -18,4 +21,11 @@ spec:
   syncPolicy:
     automated:
       selfHeal: true
+      # 先不自動刪除 Git 中已移除的資源；確認流程穩定後再評估開啟
       prune: false
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

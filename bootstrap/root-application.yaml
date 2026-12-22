@@ -8,7 +8,7 @@ spec:
 
   source:
     repoURL: https://github.com/AnthonyFuFu/ApplicationDelivery.git
-    targetRevision: main
+    targetRevision: master
     path: clusters/production
 
   destination:

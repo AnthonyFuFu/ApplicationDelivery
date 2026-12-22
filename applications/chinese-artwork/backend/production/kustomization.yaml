@@ -7,11 +7,14 @@ resources:
   - ../base
   - namespace.yaml
   - configmap.yaml
+  - pvc.yaml
   - ingress.yaml
+  # secret.example.yaml 只是範例，刻意不列在這裡
 
 patches:
   - path: deployment-patch.yaml
 
+# CI 發布新版本後，以 `kustomize edit set image` 更新 newTag（使用 Git commit SHA）
 images:
   - name: chinese-artwork-backend
     newName: harbor.example.com/chinese-artwork/chinese-artwork-backend

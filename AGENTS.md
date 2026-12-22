@@ -96,10 +96,10 @@
 ### Chinese Artwork
 
 ```text
-前端 Repository：chinese_artwork_angular
-前端技術：Angular
-後端 Repository：chineseArtwork
-後端技術：.NET
+前端 Repository：https://github.com/AnthonyFuFu/chinese_artwork_angular（master）
+前端技術：Angular 21（已部署至 GitHub Pages）
+後端 Repository：https://github.com/AnthonyFuFu/chineseArtwork（master）
+後端技術：.NET 8 / ASP.NET Core MVC、SQL Server
 ```
 
 預期部署：
@@ -114,10 +114,10 @@
 ### Holiday Dessert
 
 ```text
-前端 Repository：holiday_dessert_vue
-前端技術：Vue
-後端 Repository：holidayDessert
-後端技術：Java / Spring Boot
+前端 Repository：https://github.com/AnthonyFuFu/holiday_dessert_vue（master）
+前端技術：Vue 3
+後端 Repository：https://github.com/AnthonyFuFu/holidayDessert（master）
+後端技術：Java 17 / Spring Boot 3、MySQL、Redis（Kafka 選用）
 ```
 
 預期部署：
@@ -132,9 +132,9 @@
 ### Stock Observation
 
 ```text
-Repository：stock-observation
-技術：Java / Spring WebFlux
-架構：前後端不分離
+Repository：https://github.com/AnthonyFuFu/stock-observation（master）
+技術：Java 21 / Spring Boot 4 WebFlux、R2DBC PostgreSQL
+架構：前後端不分離（所有路徑在 /api 底下）
 ```
 
 預期部署：
@@ -146,14 +146,15 @@ Repository：stock-observation
 ### TransitVerse
 
 ```text
-Repository：TransitVerse
-技術：Next.js
+Repository：https://github.com/AnthonyFuFu/TransitVerse（master）
+技術：Next.js 16
 ```
 
 預期部署：
 
-- 預設將 Next.js 應用程式部署至 Kubernetes。
-- 若確認專案只使用可靜態匯出的功能，才可評估改部署到 GitHub Pages。
+- 已確認使用伺服器端 Route Handler（`/api/transit` 以 TDX 金鑰取得即時資料），部署至 Kubernetes。
+- TDX 金鑰只能放在 Kubernetes Secret，不得放入前端或 `NEXT_PUBLIC_*` 環境變數。
+- 除非移除伺服器端功能，否則不要改部署到 GitHub Pages。
 - 不要只根據「前端」或「Next.js」名稱推斷它一定是靜態網站。
 - 修改部署方式前，先確認專案是否使用需要 Next.js Server 執行的功能。
 
@@ -383,7 +384,12 @@ harbor.example.com/<project>/<application>:<git-sha>
 
 ## 11. Kubernetes 部署設定原則
 
-- 優先沿用 Repository 已有的 Helm 或 Kustomize 設計。
+- 優先沿用 Repository 已有的設計：應用程式使用 Kustomize（`base/` + `production/`），平台元件由 Argo CD 引用 Helm Chart 並搭配 `platform/*/values.yaml`。
+- Image 位置與版本只寫在 `production/kustomization.yaml` 的 `images`，`base/deployment.yaml` 只寫 Image 名稱。
+- 使用 `ReadWriteOnce` PVC 的 Deployment 必須使用 `Recreate` 更新策略。
+- Argo CD 的同步順序以 `argocd.argoproj.io/sync-wave` 控制：AppProject `-2`、cert-manager `-1`、ClusterIssuer 與監控 `0`、應用程式 `1`。
+- Argo CD 的 Git 來源一律使用 `targetRevision: master`。
+- 修改後執行 `./scripts/validate.sh` 確認可以建置並通過 schema 檢查。
 - 不要為同一個用途同時加入多種設定工具，除非有明確需求。
 - 每個應用程式應使用獨立的 Kubernetes Namespace，或在適當的共用 Namespace 規劃中明確隔離。
 - 對外流量應先進入 Gateway / Ingress，再轉到 Kubernetes Service。
@@ -411,7 +417,7 @@ harbor.example.com/<project>/<application>:<git-sha>
 
 如果目前尚未建立機密管理方式：
 
-1. 使用不含真實值的範例檔。
+1. 使用不含真實值的範例檔，命名為 `secret.example.yaml`，且不得列入 `kustomization.yaml`。
 2. 使用明確的 placeholder，例如 `REPLACE_ME`。
 3. 在 README 說明如何安全地提供機密資料。
 4. 不要假裝 placeholder 可以直接部署到正式環境。

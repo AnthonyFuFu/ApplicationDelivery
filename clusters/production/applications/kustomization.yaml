@@ -6,6 +6,8 @@ resources:
   - holiday-dessert.yaml
   - platform-cert-manager.yaml
   - platform-cert-manager-issuer.yaml
+  - platform-harbor.yaml
   - platform-monitoring.yaml
+  - platform-storage.yaml
   - stock-observation.yaml
   - transit-verse.yaml

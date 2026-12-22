@@ -1,18 +1,19 @@
-# chineseArtwork 的持久資料：
+# chineseArtwork 的持久資料，存放在 NAS：
 #   - upload/：wwwroot/upload（後台上傳圖片、字典字形圖、壓縮後的快取圖）
 #   - dataprotection-keys/：ASP.NET Core Data Protection 金鑰。
 #     登入 Cookie 用它加密；若不保存，Pod 重啟後所有使用者都會被登出。
 #
-# 目前使用 K3s 內建的 local-path；日後改放 NAS 時再換 StorageClass 並搬移檔案。
-# 容量為初始估計值，需依字典圖片實際大小確認。
+# 綁定 NAS（NFS）上的靜態 PV：platform/storage/nas-persistent-volumes.yaml 的 chinese-artwork-data-nas。
+# ReadWriteMany：更新時新舊 Pod 可以同時掛載，因此 Deployment 可以使用 RollingUpdate。
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: chinese-artwork-data
 spec:
   accessModes:
-    - ReadWriteOnce
-  storageClassName: local-path
+    - ReadWriteMany
+  storageClassName: ""
+  volumeName: chinese-artwork-data-nas
   resources:
     requests:
-      storage: 10Gi
+      storage: 50Gi

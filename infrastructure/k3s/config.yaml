@@ -1,0 +1,8 @@
+# K3s 設定，由 scripts/install-server.sh 複製到 /etc/rancher/k3s/config.yaml。
+# 保留 K3s 內建的 Traefik（Ingress）、ServiceLB（佔用主機 80/443）與 local-path（本機磁碟 PVC）。
+
+# kubeconfig 只允許 root 讀取；一般使用者請複製到 ~/.kube/config 並調整擁有者
+write-kubeconfig-mode: "0600"
+
+# 本機磁碟 PVC（資料庫、Harbor）存放位置；若有獨立的資料磁碟可改到該掛載點
+default-local-storage-path: /var/lib/rancher/k3s/storage

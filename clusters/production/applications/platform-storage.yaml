@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-storage
+  namespace: argocd
+  annotations:
+    # NAS 的 PersistentVolume 要在應用程式（wave 1）建立 PVC 之前存在
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  project: platform
+
+  source:
+    repoURL: https://github.com/AnthonyFuFu/ApplicationDelivery.git
+    targetRevision: master
+    path: platform/storage
+
+  # PersistentVolume 是叢集層級資源，namespace 只是 Argo CD 必填的目標
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+
+  syncPolicy:
+    automated:
+      selfHeal: true
+      # PV 的 reclaimPolicy 為 Retain；即使如此仍不自動刪除，避免誤刪掛載設定
+      prune: false

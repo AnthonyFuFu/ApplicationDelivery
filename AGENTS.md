@@ -242,27 +242,37 @@ transit.example.com               → TransitVerse
 ApplicationDelivery/
 ├── AGENTS.md
 ├── README.md
+├── config/                # settings.env（非機密設定）、applied.env（目前寫入的值）
+├── secrets/               # *.env.example 範本；真實 *.env 不進 Git
+├── scripts/               # configure / install-server / create-secrets / release / validate
+├── infrastructure/k3s/    # K3s 與 Traefik 設定（安裝時放到主機上，不經過 Argo CD）
+├── docs/                  # bootstrap.md、nas.md、database.md
 ├── bootstrap/
 │   └── root-application.yaml
 ├── clusters/
 │   └── production/
 ├── platform/
 │   ├── cert-manager/
+│   ├── storage/           # NAS 的 NFS PersistentVolume
+│   ├── harbor/
 │   ├── gateway/
 │   └── monitoring/
 └── applications/
     ├── chinese-artwork/
-    │   └── backend/
-    │       ├── base/
-    │       └── production/
+    │   ├── backend/
+    │   │   ├── base/
+    │   │   └── production/
+    │   └── database/      # SQL Server
     ├── holiday-dessert/
-    │   └── backend/
-    │       ├── base/
-    │       └── production/
+    │   ├── backend/
+    │   │   ├── base/
+    │   │   └── production/
+    │   └── database/      # MySQL、Redis
     ├── stock-observation/
-    │   └── application/
-    │       ├── base/
-    │       └── production/
+    │   ├── application/
+    │   │   ├── base/
+    │   │   └── production/
+    │   └── database/      # PostgreSQL
     └── transit-verse/
         └── application/
             ├── base/
@@ -386,8 +396,11 @@ harbor.example.com/<project>/<application>:<git-sha>
 
 - 優先沿用 Repository 已有的設計：應用程式使用 Kustomize（`base/` + `production/`），平台元件由 Argo CD 引用 Helm Chart 並搭配 `platform/*/values.yaml`。
 - Image 位置與版本只寫在 `production/kustomization.yaml` 的 `images`，`base/deployment.yaml` 只寫 Image 名稱。
-- 使用 `ReadWriteOnce` PVC 的 Deployment 必須使用 `Recreate` 更新策略。
-- Argo CD 的同步順序以 `argocd.argoproj.io/sync-wave` 控制：AppProject `-2`、cert-manager `-1`、ClusterIssuer 與監控 `0`、應用程式 `1`。
+- 使用 `ReadWriteOnce` PVC 的 Deployment 必須使用 `Recreate` 更新策略；掛載 NAS（`ReadWriteMany`）的 Deployment 可以使用 RollingUpdate。
+- NAS 儲存一律使用 `platform/storage/` 的靜態 NFS PersistentVolume（`claimRef` 綁定、`Retain`），應用程式的 PVC 以 `volumeName` 指定、`storageClassName: ""`。
+- 資料庫以 StatefulSet 放在 `applications/<app>/database/`，資料使用 `local-path`，每日以 CronJob 備份到 NAS；帳密放在 `<app>-db` Secret，應用程式以 `secretKeyRef` 引用同一份。
+- Argo CD 的同步順序以 `argocd.argoproj.io/sync-wave` 控制：AppProject `-2`、cert-manager 與 NAS PV `-1`、ClusterIssuer、Harbor 與監控 `0`、應用程式 `1`。
+- 網域、信箱、NAS 位址、區網網段由 `scripts/configure.sh` 依 `config/settings.env` 寫入。新增含這些值的設定檔時，使用 `config/applied.env` 中目前的值（尚未設定時即為 `example.com`、`REPLACE_ME_NAS_IP` 等範例值），configure.sh 之後才能正確取代。
 - Argo CD 的 Git 來源一律使用 `targetRevision: master`。
 - 修改後執行 `./scripts/validate.sh` 確認可以建置並通過 schema 檢查。
 - 不要為同一個用途同時加入多種設定工具，除非有明確需求。
@@ -417,7 +430,7 @@ harbor.example.com/<project>/<application>:<git-sha>
 
 如果目前尚未建立機密管理方式：
 
-1. 使用不含真實值的範例檔，命名為 `secret.example.yaml`，且不得列入 `kustomization.yaml`。
+1. 使用不含真實值的範例檔，命名為 `secret.example.yaml`，且不得列入 `kustomization.yaml`；並在 `secrets/<name>.env.example` 提供對應範本、在 `scripts/create-secrets.sh` 加入建立步驟。
 2. 使用明確的 placeholder，例如 `REPLACE_ME`。
 3. 在 README 說明如何安全地提供機密資料。
 4. 不要假裝 placeholder 可以直接部署到正式環境。
@@ -433,8 +446,8 @@ harbor.example.com/<project>/<application>:<git-sha>
 ### NAS
 
 - NAS 主要用於圖片、檔案及備份。
-- Kubernetes 存取 NAS 時，先確認使用 NFS 或其他已核准的共享方式。
-- 若透過 Kubernetes 掛載 NAS，需確認 CSI Driver、網路及權限設定。
+- 已採用 NFS（NFSv4.1），以 Kubernetes 內建的 `nfs` volume 建立靜態 PV，不使用 CSI Driver；主機需安裝 `nfs-common`。
+- 容器以固定非 root UID 寫入，NAS 端需依 `docs/nas.md` 設定擁有者或 squash。
 - 不要公開 NAS 管理介面或檔案分享服務到公網。
 - 不要假設 NAS 備份已經完成驗證。
 

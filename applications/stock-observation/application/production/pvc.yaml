@@ -1,14 +1,16 @@
-# 後台上傳的影片（app.video.upload-dir）。
-# 目前使用 K3s 內建的 local-path；影片檔案較大，日後建議改放 NAS。
-# 容量為初始估計值，需依實際影片量確認。
+# 後台上傳的影片（app.video.upload-dir），存放在 NAS。
+#
+# 綁定 NAS（NFS）上的靜態 PV：platform/storage/nas-persistent-volumes.yaml 的 stock-observation-videos-nas。
+# ReadWriteMany：更新時新舊 Pod 可以同時掛載，因此 Deployment 可以使用 RollingUpdate。
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: stock-observation-videos
 spec:
   accessModes:
-    - ReadWriteOnce
-  storageClassName: local-path
+    - ReadWriteMany
+  storageClassName: ""
+  volumeName: stock-observation-videos-nas
   resources:
     requests:
-      storage: 20Gi
+      storage: 500Gi

@@ -1,0 +1,73 @@
+# Harbor Helm Chart 1.20.0（Harbor v2.16）設定。
+#
+# 網址：https://harbor.example.com（scripts/configure.sh 依 DOMAIN 改寫）
+# 只允許區域網路連線（middleware.yaml），不對網際網路公開。
+#
+# 部署前必須先在 harbor Namespace 建立兩個 Secret（scripts/create-secrets.sh 會建立）：
+#   harbor-admin       key HARBOR_ADMIN_PASSWORD：admin 帳號初始密碼
+#   harbor-secret-key  key secretKey：16 個字元的加密金鑰，建立後不可更改
+
+expose:
+  type: ingress
+  tls:
+    enabled: true
+    # 憑證由 cert-manager 依下方 annotation 申請，存到 harbor-tls
+    certSource: secret
+    secret:
+      secretName: harbor-tls
+  ingress:
+    hosts:
+      core: harbor.example.com
+    className: traefik
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-production
+      traefik.ingress.kubernetes.io/router.middlewares: harbor-lan-only@kubernetescrd
+
+externalURL: https://harbor.example.com
+
+existingSecretAdminPassword: harbor-admin
+existingSecretAdminPasswordKey: HARBOR_ADMIN_PASSWORD
+existingSecretSecretKey: harbor-secret-key
+
+# 資料放在伺服器本機磁碟。Image 層可能很大，請確認磁碟空間。
+persistence:
+  enabled: true
+  resourcePolicy: keep
+  persistentVolumeClaim:
+    registry:
+      storageClass: local-path
+      size: 100Gi
+    jobservice:
+      jobLog:
+        storageClass: local-path
+        size: 1Gi
+    database:
+      storageClass: local-path
+      size: 5Gi
+    redis:
+      storageClass: local-path
+      size: 1Gi
+    trivy:
+      storageClass: local-path
+      size: 5Gi
+
+# Image 弱點掃描
+trivy:
+  enabled: true
+
+# Harbor 指標。ServiceMonitor 需要 kube-prometheus-stack 的 CRD；
+# platform-monitoring 同步完成後，可把 serviceMonitor.enabled 改成 true
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: false
+
+# 單機部署：不更新 Harbor 時不需要多份 Pod
+portal:
+  replicas: 1
+core:
+  replicas: 1
+jobservice:
+  replicas: 1
+registry:
+  replicas: 1

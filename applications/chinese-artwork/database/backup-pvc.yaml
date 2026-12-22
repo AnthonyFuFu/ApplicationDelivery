@@ -1,0 +1,14 @@
+# NAS 目錄：<NAS_EXPORT_ROOT>/backups/chinese-artwork
+# 由 SQL Server 程序（UID 10001）直接寫入 .bak，NAS 上需允許 UID 10001 寫入。
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: chinese-artwork-backup
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  volumeName: chinese-artwork-backup-nas
+  resources:
+    requests:
+      storage: 100Gi

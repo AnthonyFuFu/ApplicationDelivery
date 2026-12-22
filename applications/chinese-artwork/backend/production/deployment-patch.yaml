@@ -4,15 +4,23 @@ metadata:
   name: chinese-artwork-backend
 spec:
   replicas: 1
-  # local-path 的 PVC 是 ReadWriteOnce，新舊 Pod 不能同時掛載，更新時先停舊 Pod 再啟新 Pod。
-  strategy:
-    type: Recreate
-    rollingUpdate: null
   template:
     spec:
       containers:
         - name: chinese-artwork-backend
+          env:
+            # 與 SQL Server 共用 Secret chinese-artwork-db。
+            # $(MSSQL_SA_PASSWORD) 由 Kubernetes 以前一個環境變數展開，因此順序不能對調。
+            # 密碼不要包含分號（;），否則連線字串會被截斷。
+            - name: MSSQL_SA_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: chinese-artwork-db
+                  key: MSSQL_SA_PASSWORD
+            - name: ConnectionStrings__ChineseArtwork
+              value: "Server=mssql,1433;Database=chinese_artwork;User Id=sa;Password=$(MSSQL_SA_PASSWORD);TrustServerCertificate=True"
           volumeMounts:
+            # NAS：<NAS_EXPORT_ROOT>/chinese-artwork/data/upload
             - name: data
               mountPath: /app/wwwroot/upload
               subPath: upload

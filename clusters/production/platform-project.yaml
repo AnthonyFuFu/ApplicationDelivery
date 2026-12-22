@@ -12,12 +12,18 @@ spec:
     - https://github.com/AnthonyFuFu/ApplicationDelivery.git
     - https://charts.jetstack.io
     - https://prometheus-community.github.io/helm-charts
+    - https://helm.goharbor.io
 
   destinations:
     - server: https://kubernetes.default.svc
       namespace: cert-manager
     - server: https://kubernetes.default.svc
       namespace: monitoring
+    - server: https://kubernetes.default.svc
+      namespace: harbor
+    # platform-storage 只建立叢集層級的 PersistentVolume
+    - server: https://kubernetes.default.svc
+      namespace: default
 
   namespaceResourceWhitelist:
     - group: "*"

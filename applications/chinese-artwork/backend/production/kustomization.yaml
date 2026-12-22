@@ -5,6 +5,7 @@ namespace: chinese-artwork
 
 resources:
   - ../base
+  - ../../database
   - namespace.yaml
   - configmap.yaml
   - pvc.yaml

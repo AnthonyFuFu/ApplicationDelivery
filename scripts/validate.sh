@@ -10,6 +10,8 @@ CRD_SCHEMAS='https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Gro
 targets=(
   clusters/production
   platform/cert-manager
+  platform/storage
+  platform/harbor
   applications/chinese-artwork/backend/production
   applications/holiday-dessert/backend/production
   applications/stock-observation/application/production
@@ -27,6 +29,11 @@ for dir in "${targets[@]}"; do
     status=1
   fi
 done
+
+# K3s 啟動時自動套用的 Traefik 設定（不經過 Kustomize）
+echo "==> infrastructure/k3s/traefik-config.yaml"
+kubeconform -strict -summary -schema-location default -schema-location "${CRD_SCHEMAS}" \
+  -ignore-missing-schemas infrastructure/k3s/traefik-config.yaml || status=1
 
 # 選用元件（預設未啟用）也要能建置
 echo "==> stock-observation + mediamtx component"

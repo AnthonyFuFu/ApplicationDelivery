@@ -29,8 +29,12 @@ data:
   LOGBACK_LOGDIR: "/app/logs"
   LOGGING_FILE_PATH: "/app/logs"
 
-  # ---- 相依服務位址（REPLACE_ME：資料庫與 Redis 的實際位置尚待確認）----
-  SPRING_DATASOURCE_URL: "jdbc:mysql://REPLACE_ME_DB_HOST:3306/holiday_dessert?serverTimezone=Asia/Taipei"
-  SPRING_DATA_REDIS_HOST: "REPLACE_ME_REDIS_HOST"
+  # 允許跨網域呼叫 API 的前端（逗號分隔），由 scripts/configure.sh 依 FRONTEND_ORIGINS 寫入
+  APP_CORS_ALLOWEDORIGINS: "https://anthonyfufu.github.io"
+
+  # ---- 相依服務：同 Namespace 的 MySQL、Redis（../../database）----
+  SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/holiday_dessert?serverTimezone=Asia/Taipei"
+  SPRING_DATA_REDIS_HOST: "redis"
   SPRING_DATA_REDIS_PORT: "6379"
+  # REPLACE_ME：OpenSearch 尚未部署，確認位置後填入（未使用搜尋功能可先保留）
   OPENSEARCH_IP: "REPLACE_ME_OPENSEARCH_HOST"

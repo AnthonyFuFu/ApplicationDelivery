@@ -1,0 +1,22 @@
+# 調整 K3s 內建 Traefik 的設定，由 scripts/install-server.sh 複製到
+# /var/lib/rancher/k3s/server/manifests/，K3s 會自動套用並重新部署 Traefik。
+#
+# - externalTrafficPolicy: Local：保留用戶端來源 IP，
+#   讓 Harbor 的 lan-only Middleware 與應用程式日誌看到真實 IP
+# - 延長 websecure 逾時：Traefik v3 預設 readTimeout 60 秒，
+#   推送大型 Image 層或上傳大型影片時會被中斷
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    service:
+      spec:
+        externalTrafficPolicy: Local
+    additionalArguments:
+      - "--entryPoints.websecure.transport.respondingTimeouts.readTimeout=600s"
+      - "--entryPoints.websecure.transport.respondingTimeouts.writeTimeout=600s"
+      - "--entryPoints.websecure.transport.respondingTimeouts.idleTimeout=600s"
+      - "--entryPoints.web.transport.respondingTimeouts.readTimeout=600s"

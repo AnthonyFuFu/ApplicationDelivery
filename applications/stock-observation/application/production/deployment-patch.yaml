@@ -4,15 +4,24 @@ metadata:
   name: stock-observation
 spec:
   replicas: 1
-  # local-path 的 PVC 是 ReadWriteOnce，新舊 Pod 不能同時掛載，更新時先停舊 Pod 再啟新 Pod。
-  strategy:
-    type: Recreate
-    rollingUpdate: null
   template:
     spec:
       containers:
         - name: stock-observation
+          # 資料庫帳密與 PostgreSQL 共用 Secret stock-observation-db
+          env:
+            - name: SPRING_R2DBC_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: stock-observation-db
+                  key: POSTGRES_USER
+            - name: SPRING_R2DBC_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: stock-observation-db
+                  key: POSTGRES_PASSWORD
           volumeMounts:
+            # NAS：<NAS_EXPORT_ROOT>/stock-observation/videos
             - name: videos
               mountPath: /data/videos
       volumes:

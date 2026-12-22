@@ -1,0 +1,8 @@
+# stock-observation 的資料庫：PostgreSQL 17，資料放在伺服器本機磁碟（local-path），每日備份到 NAS。
+# 帳密來自 Secret stock-observation-db（見 ../application/production/secret.example.yaml）。
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - postgres.yaml
+  - backup.yaml

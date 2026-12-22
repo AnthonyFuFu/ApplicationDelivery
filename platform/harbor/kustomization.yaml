@@ -1,0 +1,8 @@
+# Harbor 本體由 Helm Chart 部署（values.yaml），這裡只放 Chart 以外的資源。
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: harbor
+
+resources:
+  - middleware.yaml

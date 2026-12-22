@@ -8,6 +8,28 @@
 
 ---
 
+## 快速開始
+
+```bash
+# 1. 在開發電腦：填寫設定 → 套用 → 推送
+vi config/settings.env && ./scripts/configure.sh && ./scripts/validate.sh
+git commit -am "configure production values" && git push
+
+# 2. 在部署電腦（Ubuntu 24.04、x86-64）
+git clone https://github.com/AnthonyFuFu/ApplicationDelivery.git && cd ApplicationDelivery
+sudo ./scripts/install-server.sh --with-docker      # NFS 工具、/etc/hosts、K3s、Argo CD、Docker
+for f in secrets/*.env.example; do cp -n "$f" "${f%.example}"; done
+vi secrets/*.env && ./scripts/create-secrets.sh     # Secret 只存在叢集，不進 Git
+kubectl apply -f bootstrap/root-application.yaml    # 之後一切由 Argo CD 依 Git 同步
+
+# 3. Harbor 建好 Project 與 Robot Account 後，發布各應用程式
+./scripts/release.sh holiday-dessert --commit
+```
+
+完整步驟、每一步的檢查方式與回復方式見 [`docs/bootstrap.md`](docs/bootstrap.md)；NAS 設定見 [`docs/nas.md`](docs/nas.md)；資料庫匯入與備份還原見 [`docs/database.md`](docs/database.md)。
+
+---
+
 ## 目標架構
 
 本平台管理不同類型的應用程式，包括：
@@ -64,12 +86,15 @@ TransitVerse 的 `/api/transit` 會在伺服器端使用 TDX 金鑰取得即時�
 
 ### Image 與 Kubernetes 對照
 
-| 應用程式 | Harbor Image（`harbor.example.com` 待替換） | Namespace | Port | 機密資料 Secret | 持久儲存 |
-|---|---|---|---|---|---|
-| chinese-artwork | `chinese-artwork/chinese-artwork-backend` | `chinese-artwork` | 8080 | `chinese-artwork-secrets` | `chinese-artwork-data`：上傳圖片、Data Protection 金鑰 |
-| holiday-dessert | `holiday-dessert/holiday-dessert-backend` | `holiday-dessert` | 8080（context path `/holidayDessert`） | `holiday-dessert-secrets` | `holiday-dessert-upload`：後台上傳檔案 |
-| stock-observation | `stock-observation/stock-observation` | `stock-observation` | 8080（base path `/api`） | `stock-observation-secrets` | `stock-observation-videos`：上傳影片 |
-| transit-verse | `transit-verse/transit-verse` | `transit-verse` | 3000 | `transit-verse-secrets` | 無 |
+| 應用程式 | 網址 | Harbor Image | Port | 資料庫（叢集內） | NAS 儲存 | Secret |
+|---|---|---|---|---|---|---|
+| chinese-artwork | `chinese-artwork-api.<DOMAIN>` | `chinese-artwork/chinese-artwork-backend` | 8080 | SQL Server 2022 Express `mssql:1433` | `chinese-artwork/data`：圖片、Data Protection 金鑰 | `chinese-artwork-db` |
+| holiday-dessert | `holiday-dessert-api.<DOMAIN>/holidayDessert` | `holiday-dessert/holiday-dessert-backend` | 8080 | MySQL 8.4 `mysql:3306`、Redis 7.4 `redis:6379` | `holiday-dessert/upload`：商品圖片 | `holiday-dessert-db`、`holiday-dessert-secrets` |
+| stock-observation | `stock.<DOMAIN>`（`/` 導向 `/api/index.html`） | `stock-observation/stock-observation` | 8080 | PostgreSQL 17 `postgres:5432` | `stock-observation/videos`：影片 | `stock-observation-db`、`stock-observation-secrets` |
+| transit-verse | `transit.<DOMAIN>` | `transit-verse/transit-verse` | 3000 | — | — | `transit-verse-secrets` |
+| Harbor（只限區網） | `harbor.<DOMAIN>` | — | — | Harbor 內建 | — | `harbor-admin`、`harbor-secret-key` |
+
+每個應用程式使用獨立的 Namespace（與應用程式同名）。三個資料庫每天備份到 NAS 的 `backups/<應用程式>/`，保留 14 天。
 
 以上是目前的部署規劃。若專案架構或部署方式改變，請同步更新本文件及相關部署設定。
 
@@ -88,7 +113,7 @@ TransitVerse 的 `/api/transit` 會在伺服器端使用 TDX 金鑰取得即時�
 
 ## 網域與流量
 
-正式網域尚待設定。以下使用 `example.com` 作為範例，請勿直接當成正式網域：
+正式網域填在 `config/settings.env` 的 `DOMAIN`，由 `scripts/configure.sh` 寫入各設定檔。以下使用 `example.com` 作為範例：
 
 ```text
 www.example.com                    → GitHub Pages 前端
@@ -107,23 +132,24 @@ DNS
   ↓
 路由器 TCP 80 / 443
   ↓
-Kubernetes Gateway / Ingress
+K3s 內建 Traefik（Ingress，憑證由 cert-manager 自動申請 Let's Encrypt）
   ↓
-依照網域轉送至 Kubernetes Service
+依照子網域轉送至 Kubernetes Service
   ↓
 應用程式 Pod
 ```
 
-外部流量預計透過 Gateway / Ingress 依照網域轉送至不同應用程式。應用程式本身不需要各自開放不同的外部連接埠。
+所有服務共用同一個入口（TCP 80 / 443），由 Traefik 依子網域轉送，應用程式不需要各自開放外部連接埠。
+Harbor 以 Traefik `ipAllowList` 限制只有區網（`LAN_CIDR`）可以連線；Argo CD、Grafana、資料庫沒有 Ingress，只能以 `kubectl port-forward` 存取。
+
+部署電腦本身會在 `/etc/hosts` 把各子網域指向自己的區網 IP（`install-server.sh` 設定），因此推送與拉取 Image 不必繞到公網。
 
 正式啟用前，需確認：
 
 - 網域 DNS 設定。
-- 家中網路是否有可由外部連線的公網 IP。
-- 路由器是否能設定所需的連接埠轉送。
-- Gateway / Ingress Controller 是否已安裝並正常運作。
-- HTTPS 憑證及更新方式。
-- API 的 CORS、身分驗證及授權設定。
+- 家中網路是否有可由外部連線的公網 IP（CGNAT 時連接埠轉送無效）。
+- 路由器已轉送 TCP 80 / 443 到部署電腦。
+- API 的身分驗證及授權設定（CORS 已允許 `FRONTEND_ORIGINS`，但 CORS 不是驗證機制）。
 
 ---
 
@@ -190,6 +216,17 @@ Kubernetes 從 Harbor 拉取 Image 並更新應用程式
 ApplicationDelivery/
 ├── AGENTS.md
 ├── README.md
+├── config/
+│   ├── settings.env            # ★ 唯一需要填寫的非機密設定：網域、NAS、區網、信箱
+│   └── applied.env             # configure.sh 自動維護，記錄目前寫入設定檔的值
+├── secrets/                    # *.env.example 範本；填好的 *.env 不進 Git
+├── scripts/
+│   ├── configure.sh            # 把 settings.env 套用到所有設定檔
+│   ├── install-server.sh       # 在部署電腦安裝 nfs-common、K3s、Argo CD、Docker
+│   ├── create-secrets.sh       # 依 secrets/*.env 建立所有 Kubernetes Secret
+│   ├── release.sh              # 建置 Image → 推送 Harbor → 更新 Image tag
+│   └── validate.sh             # 本機與 CI 共用的檢查腳本
+├── infrastructure/k3s/         # K3s 與內建 Traefik 的設定（install-server.sh 放入）
 ├── .github/workflows/
 │   └── validate.yml            # 檢查所有設定能建置並符合 Kubernetes schema
 ├── bootstrap/
@@ -198,32 +235,31 @@ ApplicationDelivery/
 │   └── production/             # AppProject 與各 Argo CD Application
 ├── platform/
 │   ├── cert-manager/           # cert-manager Helm values、ClusterIssuer
+│   ├── storage/                # NAS 的 NFS PersistentVolume
+│   ├── harbor/                 # Harbor Helm values、只限區網的 Middleware
 │   ├── gateway/                # K3s 內建 Traefik 的說明
 │   └── monitoring/             # kube-prometheus-stack Helm values
 ├── applications/
 │   ├── chinese-artwork/
-│   │   └── backend/
-│   │       ├── base/
-│   │       └── production/
+│   │   ├── backend/{base,production}/
+│   │   └── database/           # SQL Server + 每日備份到 NAS
 │   ├── holiday-dessert/
-│   │   └── backend/
-│   │       ├── base/
-│   │       └── production/
+│   │   ├── backend/{base,production}/
+│   │   └── database/           # MySQL、Redis + 每日備份到 NAS
 │   ├── stock-observation/
-│   │   └── application/
-│   │       ├── base/
-│   │       ├── components/mediamtx/   # 選用：直播用 MediaMTX sidecar
-│   │       └── production/
+│   │   ├── application/
+│   │   │   ├── base/
+│   │   │   ├── components/mediamtx/   # 選用：直播用 MediaMTX sidecar
+│   │   │   └── production/
+│   │   └── database/           # PostgreSQL + 每日備份到 NAS
 │   └── transit-verse/
-│       └── application/
-│           ├── base/
-│           └── production/
+│       └── application/{base,production}/
 ├── templates/github-actions/
 │   └── harbor-release.yml      # 給應用程式 Repository 使用的發布範本
-├── scripts/
-│   └── validate.sh             # 本機與 CI 共用的檢查腳本
 └── docs/
-    └── bootstrap.md            # 首次部署步驟、建立 Secret、驗證與回復
+    ├── bootstrap.md            # 首次部署完整步驟、驗證與回復
+    ├── nas.md                  # NAS 資料夾、NFS 權限
+    └── database.md             # 資料庫匯入、備份與還原
 ```
 
 目錄用途：
@@ -236,7 +272,8 @@ ApplicationDelivery/
 - `platform/`：供多個應用程式共用的平台服務。
 - `clusters/production/`：正式叢集的組裝或叢集層設定。
 - `bootstrap/`：建立 Argo CD 管理關係所需的初始設定。
-- `secret.example.yaml`：機密資料範例，**不會被套用**，真實 Secret 依 [`docs/bootstrap.md`](docs/bootstrap.md) 在叢集中建立。
+- `database/`：該應用程式專用的資料庫，由 `production/kustomization.yaml` 引用。
+- `secret.example.yaml`：說明需要哪些 Secret key，**不會被套用**；真實 Secret 由 `scripts/create-secrets.sh` 依 `secrets/*.env` 在叢集中建立。
 - `templates/`：放在各應用程式 Repository 使用的範本，本 Repository 不會執行。
 
 部署在 GitHub Pages 的前端不需要在本 Repository 中建立 Kubernetes Deployment。前端的 GitHub Actions 工作流程應留在前端自己的 Repository。
@@ -245,20 +282,17 @@ ApplicationDelivery/
 
 ## 資料與儲存規劃
 
-### NAS
+| 資料 | 存放位置 | 說明 |
+|------|---------|------|
+| 圖片、影片 | NAS（NFS 靜態 PV，`ReadWriteMany`、`Retain`） | 應用程式更新時新舊 Pod 可同時掛載，使用 RollingUpdate |
+| 資料庫 | 部署電腦本機磁碟（`local-path`） | 不放在 NFS，避免損壞與效能問題 |
+| 資料庫備份 | NAS `backups/<應用程式>/` | 每日 CronJob，保留 14 天 |
+| Harbor Image | 部署電腦本機磁碟（`local-path`，100Gi） | |
 
-NAS 預計用於存放：
-
-- 應用程式使用的圖片與檔案。
-- 資料庫及其他重要資料的備份。
-
-Kubernetes 存取 NAS 的方式、網路路徑及權限尚待確認。不要將 NAS 管理介面或檔案分享服務直接公開到網際網路。
-
-### 資料庫
-
-資料庫預計放在伺服器本機 SSD，並規劃定期備份至 NAS。
-
-備份流程完成後，應實際測試還原。只有備份檔案存在，並不代表已確認可以成功還原。
+- NAS 的資料夾結構與權限見 [`docs/nas.md`](docs/nas.md)。
+- 匯入既有資料、手動備份與還原見 [`docs/database.md`](docs/database.md)。
+- 只有備份檔存在不代表能還原，部署完成後應實際做一次還原演練。
+- 不要將 NAS 管理介面或檔案分享服務直接公開到網際網路。
 
 ---
 
@@ -302,54 +336,51 @@ Kubernetes 存取 NAS 的方式、網路路徑及權限尚待確認。不要將 
 
 ---
 
-## 開始部署前
-
-- 首次部署步驟：[`docs/bootstrap.md`](docs/bootstrap.md)
-- 應用程式的發布流程範本：[`templates/github-actions/harbor-release.yml`](templates/github-actions/harbor-release.yml)
-- 本機檢查設定：`./scripts/validate.sh`（需要 `kustomize` 與 `kubeconform`）
-
----
-
 ## 應用程式 Repository 需配合調整
 
-下列項目在應用程式自己的 Repository，本 Repository 無法代替完成：
+下列項目在應用程式自己的 Repository。標示「已修改」的項目已在本機的應用程式 Repository 中完成，但**尚未 commit / push**，需要在各 Repository 確認後提交。
 
-| Repository | 需要調整 | 原因 |
+| Repository | 調整 | 狀態 |
 |---|---|---|
-| chineseArtwork | 新增 `Dockerfile` | 目前沒有 Dockerfile，無法建置 Image |
-| chineseArtwork | `Program.cs` 加入 `app.UseAuthentication()` | 缺少這行時 Cookie 登入不會生效，後台頁面會一直導回登入頁 |
-| chineseArtwork | 加入 CORS 設定 | Angular 前端（`https://anthonyfufu.github.io`）跨網域呼叫 API 需要 |
-| chineseArtwork | 註冊 `IImageService` | 未註冊時 `/api/image/upload` 會失敗 |
-| chinese_artwork_angular | 新增正式環境的 `environment` 設定 | 目前 `baseUrl` 寫死 `http://localhost:8080` |
-| holidayDessert | `AllowedOrigin` 改為從設定讀取 | CORS 與 WebSocket 來源寫死 `localhost:8080`、`localhost:8081`，需加入 `https://anthonyfufu.github.io` |
-| holidayDessert | `application.yml` 的 `spring.profiles.active: mac` 改為不預設 | 部署時雖可由環境變數覆蓋，但預設指向個人開發機容易出錯 |
-| holidayDessert | Dockerfile 安裝 Tesseract | OCR 功能需要原生函式庫與 `tessdata`，目前 Alpine Image 沒有 |
-| holiday_dessert_vue | 新增 GitHub Pages 部署，`BACKEND_URL` 改用環境變數 | 目前 CI 只上傳建置產物；API 位址寫死 `localhost:8080` |
-| stock-observation | 從 `application.yml` 移除 Finnhub 金鑰並重新產生 | 金鑰已提交到公開 Repository；改由 Secret 提供 |
-| stock-observation | CI 由推送 GHCR 改為推送 Harbor | 目前推送至 `ghcr.io` |
-| TransitVerse | 新增 `Dockerfile`，`next.config.ts` 加上 `output: "standalone"` | 目前沒有 Dockerfile；standalone 輸出可大幅縮小 Image |
-| 全部 Java 應用程式 | 加入 Spring Boot Actuator | 目前健康檢查只能用 TCP；有 Actuator 後可改用 HTTP health 與 Prometheus 指標 |
+| chineseArtwork | 新增 `Dockerfile`、`.dockerignore` | 已修改 |
+| chineseArtwork | `Program.cs`：加入 `app.UseAuthentication()`、註冊 `IImageService`、CORS（`Cors__AllowedOrigins`，逗號分隔）、連線字串名稱改為 `ChineseArtwork` | 已修改（.NET 8 編譯通過） |
+| holidayDessert | 重寫 `Dockerfile`（安裝 Tesseract、非 root） | 已修改 |
+| holidayDessert | CORS 與 WebSocket 允許來源可由 `APP_CORS_ALLOWEDORIGINS` 追加 | 已修改（編譯通過） |
+| stock-observation | 重寫 `Dockerfile`（非 root、Java 21） | 已修改 |
+| TransitVerse | 新增 `Dockerfile`，`next.config.ts` 加上 `output: "standalone"` | 已修改（建置與啟動測試通過） |
+| stock-observation | 從 `application.yml` 移除 Finnhub 金鑰並到 Finnhub 重新產生 | **待處理**：金鑰已公開 |
+| stock-observation | 直播功能的 `MEDIA_MTX_HOST`、HLS 位址寫死 `localhost:8888` | 待處理（啟用直播前） |
+| holidayDessert | `application.yml` 的 `spring.profiles.active: mac` 改為不預設 | 待處理（部署時已由環境變數覆蓋） |
+| holidayDessert | Google OAuth 登入後導回 `localhost:8081`（`SecurityConfig`） | 待處理（使用 Google 登入前） |
+| chinese_artwork_angular | 正式環境 `baseUrl` 改為 `https://chinese-artwork-api.<DOMAIN>` | 待處理 |
+| holiday_dessert_vue | 新增 GitHub Pages 部署，`BACKEND_URL` 改用環境變數 | 待處理 |
+| 全部 Java 應用程式 | 加入 Spring Boot Actuator | 建議：可改用 HTTP 健康檢查與 Prometheus 指標 |
 
 ---
 
 ## 尚待確認的設定
 
-下列項目尚未填入正式值，目前以 placeholder 表示：
+必須由你填寫（`config/settings.env`、`secrets/*.env`）：
 
-- 正式網域及各應用程式子網域（目前為 `*.example.com`）。
-- Let's Encrypt 通知信箱（`REPLACE_WITH_YOUR_EMAIL`）。
-- Harbor 網址（目前為 `harbor.example.com`）及 GitHub Actions Runner 連線方式。
-- 伺服器作業系統、CPU、記憶體與磁碟規格；目前的 requests / limits 為初始估計值。
+- 正式網域 `DOMAIN`、Let's Encrypt 信箱 `ACME_EMAIL`。
+- NAS 位址 `NAS_SERVER`、共享路徑 `NAS_EXPORT_ROOT`；部署電腦區網 IP `SERVER_LAN_IP`、區網網段 `LAN_CIDR`。
+- 所有密碼與金鑰（`secrets/*.env`）。
+
+仍需確認：
+
+- 部署電腦的作業系統與規格。腳本假設 Ubuntu 24.04、x86-64；requests / limits 為初始估計值，建議記憶體 16 GB 以上。
 - 是否具有公網 IP，或是否使用 CGNAT。
-- MySQL、Redis、PostgreSQL、SQL Server 的部署位置（`REPLACE_ME_DB_HOST` 等）。
-- NAS 使用的共享協定與 Kubernetes 掛載方式；目前 PVC 使用 `local-path`。
-- 機密資料管理方式；目前以手動建立 Secret 為主。
+- holidayDessert 使用的 OpenSearch、Kafka 是否需要部署（目前 `OPENSEARCH_IP` 為 `REPLACE_ME`）。
 - stock-observation 直播功能是否啟用，以及 RTMP / WebRTC 的對外方式。
+- 是否改由 GitHub Actions 發布 Image（需要能連到區網內 Harbor 的 self-hosted runner）；目前以 `scripts/release.sh` 在部署電腦手動發布。
+- 機密資料管理方式；目前以 `create-secrets.sh` 手動建立，日後可評估 SOPS + age 或 Sealed Secrets。
 
 已確認的項目：
 
-- Gateway / Ingress：使用 K3s 內建 Traefik（見 [`platform/gateway/README.md`](platform/gateway/README.md)）。
+- Gateway / Ingress：K3s 內建 Traefik，各服務以子網域區分（見 [`platform/gateway/README.md`](platform/gateway/README.md)）。
+- HTTPS：cert-manager + Let's Encrypt（HTTP-01）。
+- NAS：NFS 靜態 PersistentVolume；資料庫放本機磁碟並每日備份到 NAS。
+- 資料庫：各應用程式在自己的 Namespace 執行專用資料庫。
 - TransitVerse：需要 Next.js Server，部署在 Kubernetes。
 - 設定工具：應用程式使用 Kustomize；平台元件使用 Argo CD 引用 Helm Chart。
-
-在上述設定確認前，範例中的網域、Image 與其他 placeholder 不可視為正式設定。
+- 版本：K3s v1.37.4+k3s1、Argo CD v3.6.7、cert-manager v1.21.3、Harbor Chart 1.20.0、kube-prometheus-stack 96.9.2。

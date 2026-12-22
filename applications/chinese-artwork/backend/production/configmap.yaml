@@ -10,3 +10,6 @@ data:
   # 在 Traefik 後面時，依 X-Forwarded-Proto / X-Forwarded-For 判斷原始的 https 與用戶端 IP，
   # 避免 UseHttpsRedirection 與 Cookie 驗證誤判成 http
   ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+
+  # 允許跨網域呼叫 API 的前端（逗號分隔），由 scripts/configure.sh 依 FRONTEND_ORIGINS 寫入
+  Cors__AllowedOrigins: "https://anthonyfufu.github.io"

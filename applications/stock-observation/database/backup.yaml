@@ -1,0 +1,79 @@
+# 每天 03:15（Asia/Taipei）以 pg_dump（custom format，已壓縮）把 stockdb 匯出到 NAS，保留 14 天。
+# NAS 目錄：<NAS_EXPORT_ROOT>/backups/stock-observation（UID 1000 需可寫入）
+# 還原方式見 docs/database.md。
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: stock-observation-backup
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  volumeName: stock-observation-backup-nas
+  resources:
+    requests:
+      storage: 100Gi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: postgres-backup
+  labels:
+    app.kubernetes.io/name: postgres-backup
+    app.kubernetes.io/part-of: stock-observation
+spec:
+  schedule: "15 3 * * *"
+  timeZone: Asia/Taipei
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: pg-dump
+              image: postgres:17-alpine
+              command:
+                - sh
+                - -c
+                - >-
+                  set -e;
+                  f="/backup/stockdb-$(TZ=Asia/Taipei date +%Y%m%d-%H%M%S).dump";
+                  pg_dump -h postgres -U "$PGUSER" -d stockdb -Fc -f "$f.partial";
+                  mv "$f.partial" "$f";
+                  find /backup -name 'stockdb-*.dump' -mtime +14 -delete;
+                  ls -lh /backup
+              env:
+                - name: PGUSER
+                  valueFrom:
+                    secretKeyRef:
+                      name: stock-observation-db
+                      key: POSTGRES_USER
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: stock-observation-db
+                      key: POSTGRES_PASSWORD
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+              volumeMounts:
+                - name: backup
+                  mountPath: /backup
+          volumes:
+            - name: backup
+              persistentVolumeClaim:
+                claimName: stock-observation-backup

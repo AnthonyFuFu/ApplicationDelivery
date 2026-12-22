@@ -5,6 +5,7 @@ namespace: holiday-dessert
 
 resources:
   - ../base
+  - ../../database
   - namespace.yaml
   - configmap.yaml
   - pvc.yaml

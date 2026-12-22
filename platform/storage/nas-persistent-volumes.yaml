@@ -1,0 +1,175 @@
+# NAS（NFS）上的靜態 PersistentVolume。
+#
+# 每個 PV 以 claimRef 綁定指定 Namespace 的 PVC，其他 PVC 不會誤綁。
+# server / path 由 scripts/configure.sh 依 config/settings.env 的 NAS_SERVER、NAS_EXPORT_ROOT 寫入；
+# 若 NAS 上已有既有的圖片、影片資料夾，可直接把 path 改成那個資料夾。
+#
+# 前置條件（見 docs/nas.md）：
+#   - 伺服器已安裝 nfs-common（scripts/install-server.sh 會安裝）
+#   - NAS 已建立下列資料夾，並允許伺服器 IP 以 NFS 讀寫
+#   - 資料夾權限允許容器使用者寫入（holiday-dessert / stock-observation UID 1000、
+#     chinese-artwork UID 1654、MySQL 999、PostgreSQL 70、SQL Server 10001）
+#
+# capacity 只是給 Kubernetes 看的標示，NFS 不會限制實際用量。
+---
+# holidayDessert 後台上傳的商品圖片（ADMIN_UPLOAD_FILE_PATH=/data/upload/）
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: holiday-dessert-upload-nas
+  labels:
+    app.kubernetes.io/part-of: holiday-dessert
+spec:
+  capacity:
+    storage: 50Gi
+  accessModes:
+    - ReadWriteMany
+  # 刪除 PVC 時保留 NAS 上的檔案，不會被 Kubernetes 清除
+  persistentVolumeReclaimPolicy: Retain
+  # 空字串：不使用任何 StorageClass，只與 claimRef 指定的 PVC 綁定
+  storageClassName: ""
+  claimRef:
+    namespace: holiday-dessert
+    name: holiday-dessert-upload
+  mountOptions:
+    - nfsvers=4.1
+    - hard
+    - noatime
+  nfs:
+    server: REPLACE_ME_NAS_IP
+    path: /REPLACE_ME/application-delivery/holiday-dessert/upload
+---
+# chineseArtwork 的 upload/（圖片）與 dataprotection-keys/（登入 Cookie 金鑰）
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: chinese-artwork-data-nas
+  labels:
+    app.kubernetes.io/part-of: chinese-artwork
+spec:
+  capacity:
+    storage: 50Gi
+  accessModes:
+    - ReadWriteMany
+  # 刪除 PVC 時保留 NAS 上的檔案，不會被 Kubernetes 清除
+  persistentVolumeReclaimPolicy: Retain
+  # 空字串：不使用任何 StorageClass，只與 claimRef 指定的 PVC 綁定
+  storageClassName: ""
+  claimRef:
+    namespace: chinese-artwork
+    name: chinese-artwork-data
+  mountOptions:
+    - nfsvers=4.1
+    - hard
+    - noatime
+  nfs:
+    server: REPLACE_ME_NAS_IP
+    path: /REPLACE_ME/application-delivery/chinese-artwork/data
+---
+# stock-observation 的影片（APP_VIDEO_UPLOADDIR=/data/videos）
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: stock-observation-videos-nas
+  labels:
+    app.kubernetes.io/part-of: stock-observation
+spec:
+  capacity:
+    storage: 500Gi
+  accessModes:
+    - ReadWriteMany
+  # 刪除 PVC 時保留 NAS 上的檔案，不會被 Kubernetes 清除
+  persistentVolumeReclaimPolicy: Retain
+  # 空字串：不使用任何 StorageClass，只與 claimRef 指定的 PVC 綁定
+  storageClassName: ""
+  claimRef:
+    namespace: stock-observation
+    name: stock-observation-videos
+  mountOptions:
+    - nfsvers=4.1
+    - hard
+    - noatime
+  nfs:
+    server: REPLACE_ME_NAS_IP
+    path: /REPLACE_ME/application-delivery/stock-observation/videos
+---
+# holiday-dessert 的 MySQL 每日備份
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: holiday-dessert-backup-nas
+  labels:
+    app.kubernetes.io/part-of: holiday-dessert
+spec:
+  capacity:
+    storage: 100Gi
+  accessModes:
+    - ReadWriteMany
+  # 刪除 PVC 時保留 NAS 上的檔案，不會被 Kubernetes 清除
+  persistentVolumeReclaimPolicy: Retain
+  # 空字串：不使用任何 StorageClass，只與 claimRef 指定的 PVC 綁定
+  storageClassName: ""
+  claimRef:
+    namespace: holiday-dessert
+    name: holiday-dessert-backup
+  mountOptions:
+    - nfsvers=4.1
+    - hard
+    - noatime
+  nfs:
+    server: REPLACE_ME_NAS_IP
+    path: /REPLACE_ME/application-delivery/backups/holiday-dessert
+---
+# chinese-artwork 的 SQL Server 每日備份
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: chinese-artwork-backup-nas
+  labels:
+    app.kubernetes.io/part-of: chinese-artwork
+spec:
+  capacity:
+    storage: 100Gi
+  accessModes:
+    - ReadWriteMany
+  # 刪除 PVC 時保留 NAS 上的檔案，不會被 Kubernetes 清除
+  persistentVolumeReclaimPolicy: Retain
+  # 空字串：不使用任何 StorageClass，只與 claimRef 指定的 PVC 綁定
+  storageClassName: ""
+  claimRef:
+    namespace: chinese-artwork
+    name: chinese-artwork-backup
+  mountOptions:
+    - nfsvers=4.1
+    - hard
+    - noatime
+  nfs:
+    server: REPLACE_ME_NAS_IP
+    path: /REPLACE_ME/application-delivery/backups/chinese-artwork
+---
+# stock-observation 的 PostgreSQL 每日備份
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: stock-observation-backup-nas
+  labels:
+    app.kubernetes.io/part-of: stock-observation
+spec:
+  capacity:
+    storage: 100Gi
+  accessModes:
+    - ReadWriteMany
+  # 刪除 PVC 時保留 NAS 上的檔案，不會被 Kubernetes 清除
+  persistentVolumeReclaimPolicy: Retain
+  # 空字串：不使用任何 StorageClass，只與 claimRef 指定的 PVC 綁定
+  storageClassName: ""
+  claimRef:
+    namespace: stock-observation
+    name: stock-observation-backup
+  mountOptions:
+    - nfsvers=4.1
+    - hard
+    - noatime
+  nfs:
+    server: REPLACE_ME_NAS_IP
+    path: /REPLACE_ME/application-delivery/backups/stock-observation

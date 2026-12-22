@@ -14,8 +14,8 @@ data:
   # 在 Traefik 後面時，依 X-Forwarded-* 判斷原始的 https 與網域
   SERVER_FORWARDHEADERSSTRATEGY: "framework"
 
-  # REPLACE_ME：PostgreSQL 的實際位置尚待確認
-  SPRING_R2DBC_URL: "r2dbc:postgresql://REPLACE_ME_DB_HOST:5432/stockdb"
+  # 同 Namespace 的 PostgreSQL（../../database）
+  SPRING_R2DBC_URL: "r2dbc:postgresql://postgres:5432/stockdb"
 
   # 預設的 src/main/resources/videos 在容器中不存在，改寫到 PVC
   APP_VIDEO_UPLOADDIR: "/data/videos"

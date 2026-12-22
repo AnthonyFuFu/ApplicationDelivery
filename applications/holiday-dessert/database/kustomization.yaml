@@ -1,0 +1,10 @@
+# holiday-dessert 的資料庫：MySQL 8.4 + Redis 7.4，資料放在伺服器本機磁碟（local-path）。
+# 資料庫不放在 NAS（NFS 上跑資料庫容易損壞、效能差），改以每日備份到 NAS。
+# 帳密來自 Secret holiday-dessert-db（見 ../backend/production/secret.example.yaml）。
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - mysql.yaml
+  - redis.yaml
+  - backup.yaml

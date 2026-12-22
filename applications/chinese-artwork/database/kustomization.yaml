@@ -1,0 +1,12 @@
+# chinese-artwork 的資料庫：SQL Server 2022 Express，資料放在伺服器本機磁碟（local-path），
+# 每日 BACKUP DATABASE 到 NAS。帳密來自 Secret chinese-artwork-db。
+#
+# ⚠️ SQL Server 官方 Image 只支援 x86-64（amd64）。部署電腦若是 ARM，需改用外部 SQL Server。
+# ⚠️ SQL Server 至少需要 2 GB 記憶體。
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - backup-pvc.yaml
+  - mssql.yaml
+  - backup.yaml

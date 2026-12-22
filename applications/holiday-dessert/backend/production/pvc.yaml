@@ -1,16 +1,16 @@
-# 後台上傳的商品圖片等檔案。
+# 後台上傳的商品圖片等檔案，存放在 NAS。
 #
-# 目前使用 K3s 內建的 local-path（存在伺服器本機磁碟）。
-# 日後改放 NAS 時，換成 NFS CSI Driver 建立的 StorageClass，並先搬移既有檔案。
-# 容量為初始估計值，需依實際檔案量確認。
+# 綁定 NAS（NFS）上的靜態 PV：platform/storage/nas-persistent-volumes.yaml 的 holiday-dessert-upload-nas。
+# ReadWriteMany：更新時新舊 Pod 可以同時掛載，因此 Deployment 可以使用 RollingUpdate。
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: holiday-dessert-upload
 spec:
   accessModes:
-    - ReadWriteOnce
-  storageClassName: local-path
+    - ReadWriteMany
+  storageClassName: ""
+  volumeName: holiday-dessert-upload-nas
   resources:
     requests:
-      storage: 5Gi
+      storage: 50Gi

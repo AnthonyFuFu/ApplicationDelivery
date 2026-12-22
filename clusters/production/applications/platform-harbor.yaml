@@ -1,0 +1,34 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-harbor
+  namespace: argocd
+  annotations:
+    # cert-manager（wave -1）先就緒，Harbor 的 Ingress 才能申請憑證
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  project: platform
+
+  sources:
+    - repoURL: https://helm.goharbor.io
+      chart: harbor
+      targetRevision: 1.20.0
+      helm:
+        releaseName: harbor
+        valueFiles:
+          - $values/platform/harbor/values.yaml
+
+    # values.yaml 的來源，以及只允許區域網路連線的 Traefik Middleware
+    - repoURL: https://github.com/AnthonyFuFu/ApplicationDelivery.git
+      targetRevision: master
+      ref: values
+      path: platform/harbor
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: harbor
+
+  syncPolicy:
+    # Harbor 保存所有 Image，升級前應先備份；因此不自動同步，由人工確認後 Sync
+    syncOptions:
+      - CreateNamespace=true

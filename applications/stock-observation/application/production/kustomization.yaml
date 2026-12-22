@@ -5,6 +5,7 @@ namespace: stock-observation
 
 resources:
   - ../base
+  - ../../database
   - namespace.yaml
   - configmap.yaml
   - pvc.yaml

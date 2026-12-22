@@ -1,0 +1,96 @@
+# 每天 03:00（Asia/Taipei）把 holiday_dessert 資料庫匯出到 NAS，保留 14 天。
+#   1. initContainer 以 mysqldump 匯出成 .sql
+#   2. 主容器以 busybox 壓縮成 .sql.gz 並刪除超過 14 天的備份
+# NAS 目錄：<NAS_EXPORT_ROOT>/backups/holiday-dessert（UID 1000 需可寫入）
+# 還原方式見 docs/database.md。
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: holiday-dessert-backup
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  volumeName: holiday-dessert-backup-nas
+  resources:
+    requests:
+      storage: 100Gi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: mysql-backup
+  labels:
+    app.kubernetes.io/name: mysql-backup
+    app.kubernetes.io/part-of: holiday-dessert
+spec:
+  schedule: "0 3 * * *"
+  timeZone: Asia/Taipei
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            - name: dump
+              image: mysql:8.4
+              command:
+                - sh
+                - -c
+                - >-
+                  mysqldump -h mysql -u root
+                  --single-transaction --routines --triggers --events
+                  --databases holiday_dessert
+                  --result-file=/backup/holiday_dessert-latest.sql
+              env:
+                # MYSQL_PWD 讓密碼不出現在指令列
+                - name: MYSQL_PWD
+                  valueFrom:
+                    secretKeyRef:
+                      name: holiday-dessert-db
+                      key: MYSQL_ROOT_PASSWORD
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+              volumeMounts:
+                - name: backup
+                  mountPath: /backup
+          containers:
+            - name: compress-and-prune
+              image: busybox:1.37
+              command:
+                - sh
+                - -c
+                - >-
+                  set -e;
+                  f="/backup/holiday_dessert-$(TZ=Asia/Taipei date +%Y%m%d-%H%M%S).sql.gz";
+                  gzip -c /backup/holiday_dessert-latest.sql > "$f";
+                  rm -f /backup/holiday_dessert-latest.sql;
+                  find /backup -name 'holiday_dessert-*.sql.gz' -mtime +14 -delete;
+                  ls -lh /backup
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+              volumeMounts:
+                - name: backup
+                  mountPath: /backup
+          volumes:
+            - name: backup
+              persistentVolumeClaim:
+                claimName: holiday-dessert-backup

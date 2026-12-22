@@ -48,9 +48,10 @@ spec:
           envFrom:
             - configMapRef:
                 name: chinese-artwork-config
-            # 資料庫連線字串等機密資料；Secret 不放在 Git（見 secret.example.yaml）
+            # 選用的機密設定；資料庫連線字串在 production/deployment-patch.yaml 組成
             - secretRef:
                 name: chinese-artwork-secrets
+                optional: true
           resources:
             requests:
               cpu: 100m

@@ -26,7 +26,7 @@ kubectl apply -f bootstrap/root-application.yaml    # 之後一切由 Argo CD �
 ./scripts/release.sh holiday-dessert --commit
 ```
 
-完整步驟、每一步的檢查方式與回復方式見 [`docs/bootstrap.md`](docs/bootstrap.md)；NAS 設定見 [`docs/nas.md`](docs/nas.md)；資料庫匯入與備份還原見 [`docs/database.md`](docs/database.md)。
+部署電腦重灌與 Ubuntu Server 安裝見 [`docs/server-install.md`](docs/server-install.md)；完整步驟、每一步的檢查方式與回復方式見 [`docs/bootstrap.md`](docs/bootstrap.md)；NAS 設定見 [`docs/nas.md`](docs/nas.md)；資料庫匯入與備份還原見 [`docs/database.md`](docs/database.md)。
 
 ---
 
@@ -257,6 +257,7 @@ ApplicationDelivery/
 ├── templates/github-actions/
 │   └── harbor-release.yml      # 給應用程式 Repository 使用的發布範本
 └── docs/
+    ├── server-install.md       # 部署電腦重灌、安裝 Ubuntu Server
     ├── bootstrap.md            # 首次部署完整步驟、驗證與回復
     ├── nas.md                  # NAS 資料夾、NFS 權限
     └── database.md             # 資料庫匯入、備份與還原

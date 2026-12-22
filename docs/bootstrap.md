@@ -20,6 +20,8 @@
 
 ## 0. 前置條件
 
+部署電腦尚未安裝 Ubuntu 時，先照 [server-install.md](server-install.md) 重灌。
+
 | 項目 | 說明 |
 |------|------|
 | 部署電腦 | Ubuntu 24.04 LTS、**x86-64**（SQL Server 不支援 ARM）。記憶體建議 16 GB 以上（應用程式與資料庫 limits 合計約 6.3 GB、監控約 1.3 GB，另需 Harbor 約 2 GB、Argo CD 與 K3s 約 1.5 GB，此為估計值）。系統碟建議 256 GB 以上，安裝 Ubuntu 時要把 `ubuntu-lv` 擴大到整顆磁碟 |

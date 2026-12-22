@@ -78,6 +78,9 @@ spec:
             capabilities:
               drop:
                 - ALL
+              # sqlservr 執行檔帶有 cap_net_bind_service，缺少時會出現 Operation not permitted
+              add:
+                - NET_BIND_SERVICE
           volumeMounts:
             - name: data
               mountPath: /var/opt/mssql

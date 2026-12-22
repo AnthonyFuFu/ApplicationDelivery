@@ -1,5 +1,6 @@
 # 每天 03:30（Asia/Taipei）請 SQL Server 把 chinese_artwork 備份到 NAS（/var/opt/mssql/backup），
 # 再刪除超過 14 天的 .bak。備份檔由 SQL Server 自己寫入，因此這個 Job 只需要連線資料庫。
+# Express 版不支援 COMPRESSION，因此備份檔未壓縮。
 # 還原方式見 docs/database.md。
 apiVersion: batch/v1
 kind: CronJob
@@ -41,7 +42,7 @@ spec:
                   set -euo pipefail;
                   f="chinese_artwork-$(TZ=Asia/Taipei date +%Y%m%d-%H%M%S).bak";
                   /opt/mssql-tools18/bin/sqlcmd -S mssql,1433 -U sa -C -b
-                  -Q "BACKUP DATABASE [chinese_artwork] TO DISK = N'/var/opt/mssql/backup/$f' WITH INIT, COMPRESSION, CHECKSUM";
+                  -Q "BACKUP DATABASE [chinese_artwork] TO DISK = N'/var/opt/mssql/backup/$f' WITH INIT, CHECKSUM";
                   echo "backup: $f"
               env:
                 # sqlcmd 會讀取 SQLCMDPASSWORD，密碼不出現在指令列

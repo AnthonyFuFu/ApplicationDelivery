@@ -1,11 +1,11 @@
-# REPLACE_ME：stock.anthonyfu.duckdns.org 為範例網域，需換成正式子網域。
-# 憑證先使用 letsencrypt-staging 驗證流程，成功後改為 letsencrypt-production。
+# 對外網址：https://stock.anthonyfu.duckdns.org
+# 若要重新測試憑證流程，可暫時改回 letsencrypt-staging（沒有嚴格的申請次數限制）。
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: stock-observation
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-staging
+    cert-manager.io/cluster-issuer: letsencrypt-production
     # 格式：<namespace>-<middleware 名稱>@kubernetescrd
     traefik.ingress.kubernetes.io/router.middlewares: stock-observation-root-redirect@kubernetescrd
 spec:

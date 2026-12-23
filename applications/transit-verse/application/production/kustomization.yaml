@@ -17,4 +17,4 @@ patches:
 images:
   - name: transit-verse
     newName: harbor.anthonyfu.duckdns.org/transit-verse/transit-verse
-    newTag: "1.0.0"
+    newTag: "260980820631"

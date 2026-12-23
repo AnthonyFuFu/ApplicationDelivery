@@ -19,4 +19,4 @@ patches:
 images:
   - name: holiday-dessert-backend
     newName: harbor.anthonyfu.duckdns.org/holiday-dessert/holiday-dessert-backend
-    newTag: "1.0.0"
+    newTag: "59492013d88c"

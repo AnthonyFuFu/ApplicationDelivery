@@ -19,4 +19,4 @@ patches:
 images:
   - name: chinese-artwork-backend
     newName: harbor.anthonyfu.duckdns.org/chinese-artwork/chinese-artwork-backend
-    newTag: "1.0.0"
+    newTag: "8adbe3f71258"

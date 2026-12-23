@@ -12,6 +12,7 @@ targets=(
   platform/cert-manager
   platform/storage
   platform/harbor
+  platform/monitoring
   applications/chinese-artwork/backend/production
   applications/holiday-dessert/backend/production
   applications/stock-observation/application/production

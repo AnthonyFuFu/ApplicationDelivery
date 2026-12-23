@@ -12,17 +12,28 @@ grafana:
   ingress:
     enabled: false
 
-  # 尚未設定持久儲存；Pod 重建後 Grafana 資料可能遺失。
+  # 登入後打開的第一個畫面（dashboards/home-overview.json）
+  grafana.ini:
+    dashboards:
+      default_home_dashboard_path: /tmp/dashboards/home-overview.json
+
+  # 保存在 Grafana 畫面上做的設定（自建圖表、使用者偏好、修改過的密碼）
   persistence:
-    enabled: false
+    enabled: true
+    storageClassName: local-path
+    size: 2Gi
+
+  # SQLite 不能由新舊兩個 Pod 同時使用，更新時先停舊的
+  deploymentStrategy:
+    type: Recreate
 
   resources:
     requests:
       cpu: 50m
       memory: 128Mi
     limits:
-      cpu: 300m
-      memory: 256Mi
+      cpu: 500m
+      memory: 512Mi
 
 alertmanager:
   enabled: false

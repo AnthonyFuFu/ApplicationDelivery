@@ -17,9 +17,11 @@ spec:
         valueFiles:
           - $values/platform/monitoring/values.yaml
 
+    # values.yaml 的來源，以及自訂圖表與 PodMonitor
     - repoURL: https://github.com/AnthonyFuFu/ApplicationDelivery.git
       targetRevision: master
       ref: values
+      path: platform/monitoring
 
   destination:
     server: https://kubernetes.default.svc

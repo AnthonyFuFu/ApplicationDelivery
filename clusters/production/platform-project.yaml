@@ -24,6 +24,10 @@ spec:
     # platform-storage 只建立叢集層級的 PersistentVolume
     - server: https://kubernetes.default.svc
       namespace: default
+    # kube-prometheus-stack 會在 kube-system 建立 CoreDNS 的監控 Service；
+    # cert-manager 預設也在此建立 leader election 的 Role
+    - server: https://kubernetes.default.svc
+      namespace: kube-system
 
   namespaceResourceWhitelist:
     - group: "*"

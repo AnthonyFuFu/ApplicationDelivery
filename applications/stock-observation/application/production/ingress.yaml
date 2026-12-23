@@ -7,7 +7,7 @@ metadata:
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-production
     # 格式：<namespace>-<middleware 名稱>@kubernetescrd
-    traefik.ingress.kubernetes.io/router.middlewares: stock-observation-root-redirect@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: stock-observation-redirect-https@kubernetescrd,stock-observation-root-redirect@kubernetescrd
 spec:
   ingressClassName: traefik
   tls:

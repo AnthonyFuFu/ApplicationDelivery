@@ -1,0 +1,20 @@
+# 把 http:// 導向 https://。Let's Encrypt 的 HTTP-01 驗證使用另外建立的 Ingress，不受影響。
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: redirect-https
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: false
+---
+# 後端沒有處理 GET / 與 GET /holidayDessert/（會回 404 / 500），導向首頁。
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: root-redirect
+spec:
+  redirectRegex:
+    regex: ^https?://([^/]+)(/holidayDessert)?/?$
+    replacement: https://${1}/holidayDessert/index.html
+    permanent: false

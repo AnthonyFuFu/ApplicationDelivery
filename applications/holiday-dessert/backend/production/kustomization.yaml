@@ -9,6 +9,7 @@ resources:
   - namespace.yaml
   - configmap.yaml
   - pvc.yaml
+  - middleware.yaml
   - ingress.yaml
   # secret.example.yaml 只是範例，刻意不列在這裡
 

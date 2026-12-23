@@ -7,6 +7,7 @@ resources:
   - ../base
   - namespace.yaml
   - configmap.yaml
+  - middleware.yaml
   - ingress.yaml
   # secret.example.yaml 只是範例，刻意不列在這裡
 
@@ -17,4 +18,4 @@ patches:
 images:
   - name: transit-verse
     newName: harbor.anthonyfu.duckdns.org/transit-verse/transit-verse
-    newTag: "260980820631"
+    newTag: "3da9e7886c3c"

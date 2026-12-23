@@ -6,6 +6,8 @@ metadata:
   name: holiday-dessert-backend
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-production
+    # 格式：<namespace>-<middleware 名稱>@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: holiday-dessert-redirect-https@kubernetescrd,holiday-dessert-root-redirect@kubernetescrd
 spec:
   ingressClassName: traefik
   tls:

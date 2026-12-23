@@ -6,6 +6,8 @@ metadata:
   name: transit-verse
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-production
+    # 格式：<namespace>-<middleware 名稱>@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: transit-verse-redirect-https@kubernetescrd
 spec:
   ingressClassName: traefik
   tls:

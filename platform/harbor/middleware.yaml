@@ -13,3 +13,5 @@ spec:
   ipAllowList:
     sourceRange:
       - 192.168.0.0/24
+      # 伺服器連到自己時（docker push、K3s 拉取 Image），Traefik 看到的來源是 cni0 的位址
+      - 10.42.0.1/32

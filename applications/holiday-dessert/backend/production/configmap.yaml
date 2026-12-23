@@ -36,5 +36,5 @@ data:
   SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/holiday_dessert?serverTimezone=Asia/Taipei"
   SPRING_DATA_REDIS_HOST: "redis"
   SPRING_DATA_REDIS_PORT: "6379"
-  # REPLACE_ME：OpenSearch 尚未部署，確認位置後填入（未使用搜尋功能可先保留）
-  OPENSEARCH_IP: "REPLACE_ME_OPENSEARCH_HOST"
+  # OpenSearch 尚未部署，搜尋功能無法使用；部署後改成它的 Service 名稱
+  OPENSEARCH_IP: "localhost"

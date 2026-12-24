@@ -196,8 +196,8 @@ admin.example.com     → 若有需要，可路由至受保護的管理頁面
 API 有多個專案時，可以採用不同子網域，例如：
 
 ```text
-chinese-artwork-api.example.com   → chineseArtwork .NET API
-holiday-dessert-api.example.com   → holidayDessert Spring Boot API
+chinese-artwork-api.example.com   → ChineseArtwork .NET API
+holiday-dessert-api.example.com   → HolidayDessert Spring Boot API
 stock.example.com                 → stock-observation
 transit.example.com               → TransitVerse
 ```

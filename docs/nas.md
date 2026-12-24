@@ -12,10 +12,10 @@
 ```text
 <NAS_EXPORT_ROOT>/
 ├── holiday-dessert/
-│   └── upload/                  holidayDessert 後台上傳的商品圖片        → Pod 內 /data/upload
+│   └── upload/                  HolidayDessert 後台上傳的商品圖片        → Pod 內 /data/upload
 ├── chinese-artwork/
 │   └── data/
-│       ├── upload/              chineseArtwork 的圖片                    → Pod 內 /app/wwwroot/upload
+│       ├── upload/              ChineseArtwork 的圖片                    → Pod 內 /app/wwwroot/upload
 │       └── dataprotection-keys/ 登入 Cookie 加密金鑰                     → Pod 內 ~/.aspnet/DataProtection-Keys
 ├── stock-observation/
 │   └── videos/                  stock-observation 的影片                 → Pod 內 /data/videos

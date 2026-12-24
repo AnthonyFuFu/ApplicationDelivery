@@ -1,4 +1,4 @@
-# chineseArtwork 的持久資料，存放在 NAS：
+# ChineseArtwork 的持久資料，存放在 NAS：
 #   - upload/：wwwroot/upload（後台上傳圖片、字典字形圖、壓縮後的快取圖）
 #   - dataprotection-keys/：ASP.NET Core Data Protection 金鑰。
 #     登入 Cookie 用它加密；若不保存，Pod 重啟後所有使用者都會被登出。

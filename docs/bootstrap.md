@@ -169,7 +169,7 @@ kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.pas
 kubectl -n argocd get applications                     # 全部 Synced / Healthy
 kubectl get pv                                         # NAS 的 PV 皆為 Bound
 kubectl -n holiday-dessert get pods,pvc,ingress,certificate
-curl -kI https://holiday-dessert-api.<DOMAIN>/holidayDessert/
+curl -kI https://holiday-dessert-api.<DOMAIN>/
 curl -kI https://chinese-artwork-api.<DOMAIN>/
 curl -kI https://stock.<DOMAIN>/
 curl -kI https://transit.<DOMAIN>/

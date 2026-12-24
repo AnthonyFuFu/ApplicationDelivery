@@ -89,7 +89,7 @@ TransitVerse 的 `/api/transit` 會在伺服器端使用 TDX 金鑰取得即時�
 | 應用程式 | 網址 | Harbor Image | Port | 資料庫（叢集內） | NAS 儲存 | Secret |
 |---|---|---|---|---|---|---|
 | chinese-artwork | `chinese-artwork-api.<DOMAIN>` | `chinese-artwork/chinese-artwork-backend` | 8080 | SQL Server 2022 Express `mssql:1433` | `chinese-artwork/data`：圖片、Data Protection 金鑰 | `chinese-artwork-db` |
-| holiday-dessert | `holiday-dessert-api.<DOMAIN>/holidayDessert` | `holiday-dessert/holiday-dessert-backend` | 8080 | MySQL 8.4 `mysql:3306`、Redis 7.4 `redis:6379` | `holiday-dessert/upload`：商品圖片 | `holiday-dessert-db`、`holiday-dessert-secrets` |
+| holiday-dessert | `holiday-dessert-api.<DOMAIN>` | `holiday-dessert/holiday-dessert-backend` | 8080 | MySQL 8.4 `mysql:3306`、Redis 7.4 `redis:6379` | `holiday-dessert/upload`：商品圖片 | `holiday-dessert-db`、`holiday-dessert-secrets` |
 | stock-observation | `stock.<DOMAIN>`（`/` 導向 `/api/index.html`） | `stock-observation/stock-observation` | 8080 | PostgreSQL 17 `postgres:5432` | `stock-observation/videos`：影片 | `stock-observation-db`、`stock-observation-secrets` |
 | transit-verse | `transit.<DOMAIN>` | `transit-verse/transit-verse` | 3000 | — | — | `transit-verse-secrets` |
 | Harbor（只限區網） | `harbor.<DOMAIN>` | — | — | Harbor 內建 | — | `harbor-admin`、`harbor-secret-key` |
@@ -371,7 +371,7 @@ ApplicationDelivery/
 
 - 部署電腦的作業系統與規格。腳本假設 Ubuntu 24.04、x86-64；requests / limits 為初始估計值，建議記憶體 16 GB 以上（目前部署電腦：i3-9100F 4 核、16 GB、238 GB NVMe）。
 - 是否具有公網 IP，或是否使用 CGNAT。
-- holidayDessert 使用的 OpenSearch、Kafka 是否需要部署（目前 `OPENSEARCH_IP` 為 `REPLACE_ME`）。
+- HolidayDessert 使用的 OpenSearch、Kafka 是否需要部署（目前 `OPENSEARCH_IP` 為 `REPLACE_ME`）。
 - stock-observation 直播功能是否啟用，以及 RTMP / WebRTC 的對外方式。
 - 是否改由 GitHub Actions 發布 Image（需要能連到區網內 Harbor 的 self-hosted runner）；目前以 `scripts/release.sh` 在部署電腦手動發布。
 - 機密資料管理方式；目前以 `create-secrets.sh` 手動建立，日後可評估 SOPS + age 或 Sealed Secrets。

@@ -1,6 +1,6 @@
 # 非機密的執行設定。機密資料請放在 holiday-dessert-secrets（見 secret.example.yaml）。
 #
-# holidayDessert 的 application.yml 只有各台開發機的 profile（mac、local…），
+# HolidayDessert 的 application.yml 只有各台開發機的 profile（mac、local…），
 # 沒有正式環境 profile，而且預設 active 是 mac。
 # 因此這裡把 profile 設成 prod（不存在於 application.yml，等於只使用共用設定），
 # 再用環境變數補上原本只寫在開發機 profile 裡的必要設定。

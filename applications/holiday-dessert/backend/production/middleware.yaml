@@ -8,13 +8,13 @@ spec:
     scheme: https
     permanent: false
 ---
-# 後端沒有處理 GET / 與 GET /holidayDessert/（會回 404 / 500），導向首頁。
+# 網站原本放在 /holidayDessert 底下，現在直接使用網域根目錄；舊網址自動導向新網址。
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
-  name: root-redirect
+  name: legacy-path-redirect
 spec:
   redirectRegex:
-    regex: ^https?://([^/]+)(/holidayDessert)?/?$
-    replacement: https://${1}/holidayDessert/index.html
+    regex: ^https?://([^/]+)/holidayDessert(?:/(.*))?$
+    replacement: https://${1}/${2}
     permanent: false

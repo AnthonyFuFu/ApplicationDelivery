@@ -17,12 +17,12 @@
 
 ## 1. 第一次匯入資料
 
-應用程式不會自動建立資料表（holidayDessert `ddl-auto: none`、chineseArtwork 未執行 EF Migration、stock-observation 沒有 schema.sql），第一次部署後需要匯入既有的 SQL。
+應用程式不會自動建立資料表（HolidayDessert `ddl-auto: none`、ChineseArtwork 未執行 EF Migration、stock-observation 沒有 schema.sql），第一次部署後需要匯入既有的 SQL。
 匯入期間可以先把對應的 Deployment 縮成 0：`kubectl -n <ns> scale deploy/<name> --replicas=0`，完成後改回 1。
 
 ### holiday-dessert（MySQL）
 
-holidayDessert Repository 內有 `holiday_dessert分大小寫.sql`（Linux 上的 MySQL 資料表名稱區分大小寫，正好符合這份檔案）。
+HolidayDessert Repository 內有 `holiday_dessert分大小寫.sql`（Linux 上的 MySQL 資料表名稱區分大小寫，正好符合這份檔案）。
 
 ```bash
 kubectl -n holiday-dessert exec -i mysql-0 -- sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" holiday_dessert' \
@@ -134,5 +134,5 @@ Secret 只在資料庫**第一次**初始化時使用。之後要改密碼：
 ## 5. 限制與待改善
 
 - 單機、單一副本：資料庫 Pod 重啟期間服務中斷；本機磁碟故障時只能從前一天的備份還原（最多遺失約一天的資料）。
-- chineseArtwork 目前以 `sa` 連線。建議日後建立只授權 `chinese_artwork` 的專用登入帳號，再修改 `production/deployment-patch.yaml` 的連線字串。
-- holidayDessert 的 OpenSearch、Kafka 尚未部署（`OPENSEARCH_IP` 為 `REPLACE_ME`）。
+- ChineseArtwork 目前以 `sa` 連線。建議日後建立只授權 `chinese_artwork` 的專用登入帳號，再修改 `production/deployment-patch.yaml` 的連線字串。
+- HolidayDessert 的 OpenSearch、Kafka 尚未部署（`OPENSEARCH_IP` 為 `REPLACE_ME`）。

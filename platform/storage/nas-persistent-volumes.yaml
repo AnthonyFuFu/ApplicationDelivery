@@ -12,7 +12,7 @@
 #
 # capacity 只是給 Kubernetes 看的標示，NFS 不會限制實際用量。
 ---
-# holidayDessert 後台上傳的商品圖片（ADMIN_UPLOAD_FILE_PATH=/data/upload/）
+# HolidayDessert 後台上傳的商品圖片（ADMIN_UPLOAD_FILE_PATH=/data/upload/）
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -39,7 +39,7 @@ spec:
     server: 192.168.0.180
     path: /volume2/application-delivery/holiday-dessert/upload
 ---
-# chineseArtwork 的 upload/（圖片）與 dataprotection-keys/（登入 Cookie 金鑰）
+# ChineseArtwork 的 upload/（圖片）與 dataprotection-keys/（登入 Cookie 金鑰）
 apiVersion: v1
 kind: PersistentVolume
 metadata:

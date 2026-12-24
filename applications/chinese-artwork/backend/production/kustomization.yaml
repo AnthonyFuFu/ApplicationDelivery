@@ -11,6 +11,7 @@ resources:
   - pvc.yaml
   - middleware.yaml
   - ingress.yaml
+  - admin-lan-only.yaml
   # secret.example.yaml 只是範例，刻意不列在這裡
 
 patches:
@@ -20,4 +21,4 @@ patches:
 images:
   - name: chinese-artwork-backend
     newName: harbor.anthonyfu.duckdns.org/chinese-artwork/chinese-artwork-backend
-    newTag: "8adbe3f71258"
+    newTag: "1.0.3"

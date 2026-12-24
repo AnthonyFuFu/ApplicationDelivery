@@ -68,7 +68,7 @@ spec:
             - name: logs
               mountPath: /app/logs
           # 應用程式尚未加入 Spring Boot Actuator，先以 TCP 檢查；
-          # 加入 actuator 後建議改成 httpGet /holidayDessert/actuator/health/{liveness,readiness}
+          # 加入 actuator 後建議改成 httpGet /actuator/health/{liveness,readiness}
           startupProbe:
             tcpSocket:
               port: http

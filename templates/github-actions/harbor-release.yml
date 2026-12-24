@@ -8,8 +8,8 @@
 # 版本規則與各應用程式 CI 相同（master → 1.0.N、pre-production → qas.1.0.N、production → prd.1.0.N），
 # Image 不使用 commit SHA 或 latest 作為 tag。
 #
-# ⚠️ 已有 CI 並含「Calculate release tag」步驟的專案（holidayDessert、stock-observation、
-#    chineseArtwork、TransitVerse），不要另外新增這個 workflow：把下方 Harbor 登入、
+# ⚠️ 已有 CI 並含「Calculate release tag」步驟的專案（HolidayDessert、StockObservation、
+#    ChineseArtwork、TransitVerse），不要另外新增這個 workflow：把下方 Harbor 登入、
 #    Build and push、開 PR 的步驟加進該 job，直接使用同一個 steps.version.outputs.tag，
 #    避免兩個 workflow 各自計算出不同的版本號。
 #
@@ -70,7 +70,7 @@ jobs:
       #   uses: actions/setup-java@v4
       #   with:
       #     distribution: temurin
-      #     java-version: "17"        # holidayDessert：17；stock-observation：21
+      #     java-version: "17"        # HolidayDessert：17；StockObservation：21
       #     cache: maven
       # - name: Package
       #   run: ./mvnw -B package -DskipTests

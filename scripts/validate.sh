@@ -13,6 +13,7 @@ targets=(
   platform/storage
   platform/harbor
   platform/monitoring
+  platform/vault
   applications/chinese-artwork/backend/production
   applications/holiday-dessert/backend/production
   applications/stock-observation/application/production

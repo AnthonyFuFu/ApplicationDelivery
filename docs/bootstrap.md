@@ -92,6 +92,8 @@ vi secrets/*.env                 # 把 REPLACE_ME 換成真實值；registry.env
 
 `secrets/*.env` 已被 `.gitignore` 排除，請另外妥善保存（例如密碼管理器）。資料庫第一次啟動後，修改 `*-db.env` 不會改到資料庫內的密碼。
 
+Vault（`https://<SERVER_IP>:30820`，只限區網）保存一份 `secrets/*.env` 的副本。執行 `./scripts/vault-sync.sh` 可同步並解鎖；server 重開機後 Vault 會上鎖，需再執行一次。應用程式不從 Vault 讀取密碼，上鎖不影響網站。
+
 ---
 
 ## 4. 交給 Argo CD 管理

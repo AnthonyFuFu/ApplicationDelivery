@@ -1,0 +1,26 @@
+# Vault 只限區網，使用自簽憑證（瀏覽器第一次開啟會出現警告）
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: vault-selfsigned
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: vault-tls
+spec:
+  secretName: vault-tls
+  # Vault 不會自動重新載入憑證，因此使用較長的效期（10 年）
+  duration: 87600h
+  commonName: vault
+  dnsNames:
+    - vault.vault.svc
+    - localhost
+  ipAddresses:
+    - 127.0.0.1
+    - 192.168.0.188
+  issuerRef:
+    name: vault-selfsigned
+    kind: Issuer

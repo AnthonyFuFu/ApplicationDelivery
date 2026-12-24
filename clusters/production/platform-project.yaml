@@ -21,6 +21,8 @@ spec:
       namespace: monitoring
     - server: https://kubernetes.default.svc
       namespace: harbor
+    - server: https://kubernetes.default.svc
+      namespace: vault
     # platform-storage 只建立叢集層級的 PersistentVolume
     - server: https://kubernetes.default.svc
       namespace: default

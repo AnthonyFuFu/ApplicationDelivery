@@ -9,5 +9,6 @@ resources:
   - platform-harbor.yaml
   - platform-monitoring.yaml
   - platform-storage.yaml
+  - platform-vault.yaml
   - stock-observation.yaml
   - transit-verse.yaml

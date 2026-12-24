@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: vault-internal
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app.kubernetes.io/name: vault
+  ports:
+    - name: https
+      port: 8200
+    - name: cluster
+      port: 8201
+---
+# 區網入口：https://192.168.0.188:30820（路由器不得轉送此 port）
+apiVersion: v1
+kind: Service
+metadata:
+  name: vault-lan
+spec:
+  type: NodePort
+  # 重開機後 Vault 為上鎖狀態，仍要能連線才能解鎖
+  publishNotReadyAddresses: true
+  selector:
+    app.kubernetes.io/name: vault
+  ports:
+    - name: https
+      port: 8200
+      targetPort: https
+      nodePort: 30820

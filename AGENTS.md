@@ -350,14 +350,14 @@ Kubernetes 從 Harbor 拉取 Image 並更新應用程式
 ### Image Tag 原則
 
 - 正式環境不要只使用可變動的 `latest` 標籤。
-- 優先使用 Git commit SHA、版本號或其他可追蹤的不可變版本標籤。
+- 使用各應用程式 Repository CI 建立的版本 tag（master → `1.0.N`、pre-production → `qas.1.0.N`、production → `prd.1.0.N`），Image tag 與 Git tag 一致；不使用 commit SHA 作為 Image tag。
 - Deployment 中應明確指定 Image Repository 和版本。
 - 不要在 Git 中提交 Harbor 密碼或存取 Token。
 
 範例：
 
 ```text
-harbor.example.com/<project>/<application>:<git-sha>
+harbor.example.com/<project>/<application>:1.0.5
 ```
 
 ---

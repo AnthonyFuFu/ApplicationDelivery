@@ -153,7 +153,9 @@ kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.pas
 ./scripts/release.sh transit-verse     --commit
 ```
 
-每次會從 GitHub 取得原始碼、建置 Image、推送到 Harbor（Tag 為 commit SHA）、更新 `production/kustomization.yaml` 並 push。Argo CD 約 3 分鐘內同步。
+每次會從 GitHub 取得最新版本 tag（`1.0.N`，由各應用程式 Repository 的 CI 建立）的原始碼、建置 Image、推送到 Harbor（Tag 為該版本）、更新 `production/kustomization.yaml` 並 push。Argo CD 約 3 分鐘內同步。
+
+要發布或回到指定版本時，在 app 後加上版本 tag，例如 `./scripts/release.sh holiday-dessert 1.0.9 --commit`；Harbor 已有該版本的 Image 時不會重新建置。
 
 日後可改由各應用程式 Repository 的 GitHub Actions 發布，見 [templates/github-actions/harbor-release.yml](../templates/github-actions/harbor-release.yml)。
 

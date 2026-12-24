@@ -204,7 +204,7 @@ Kubernetes 從 Harbor 拉取 Image 並更新應用程式
 | Gateway / Ingress | 將外部網域流量轉送至叢集內的服務 |
 | NAS | 儲存圖片、檔案及備份 |
 
-正式部署的 Image 應使用可追蹤的版本，例如 Git commit SHA 或版本號。不要只使用 `latest` 作為正式環境的 Image Tag。
+正式部署的 Image 使用各應用程式 Repository CI 建立的版本 tag（例如 `1.0.5`），與該 Repository 的 Git tag 一致。不使用 commit SHA 或 `latest` 作為正式環境的 Image Tag。
 
 ---
 

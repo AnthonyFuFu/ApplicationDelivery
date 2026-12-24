@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # 在部署電腦上手動發布一個應用程式：
-#   取得原始碼 → docker build → 推送到 Harbor → 更新 production kustomization 的 newTag
+#   取得版本 tag 的原始碼 → docker build → 推送到 Harbor → 更新 production kustomization 的 newTag
 #
 # 用法：
-#   ./scripts/release.sh <app> [git-ref] [--commit]
+#   ./scripts/release.sh <app> [version] [--commit]
 #     app：chinese-artwork | holiday-dessert | stock-observation | transit-verse
-#     git-ref：分支、Tag 或 commit，預設 master
+#     version：應用程式 Repository 的版本 Git tag（由該 Repository 的 CI 建立，例如 1.0.5、prd.1.0.2），
+#              預設為最新的 1.0.N；Image tag 與 newTag 都使用這個版本，不接受分支或 commit SHA
 #     --commit：自動 git commit 並 push 本 Repository（Argo CD 隨後同步）
 #
 # 前置條件：
@@ -19,12 +20,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 app="${1:-}"
-ref="master"
+version=""
 commit=false
 for arg in "${@:2}"; do
   case "$arg" in
     --commit) commit=true ;;
-    *) ref="$arg" ;;
+    *) version="$arg" ;;
   esac
 done
 
@@ -46,7 +47,7 @@ case "$app" in
     image=transit-verse/transit-verse
     overlay=applications/transit-verse/application/production ;;
   *)
-    sed -n '2,12p' "$0"
+    sed -n '2,13p' "$0"
     exit 1 ;;
 esac
 
@@ -60,26 +61,50 @@ registry="harbor.${domain}"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-echo "==> 取得 ${repo} @ ${ref}"
+echo "==> 取得 ${repo}"
 git clone --quiet "$repo" "$work/src"
-git -C "$work/src" checkout --quiet "$ref"
-sha="$(git -C "$work/src" rev-parse --short=12 HEAD)"
-target="${registry}/${image}:${sha}"
 
-echo "==> 建置 ${target}"
-docker build --pull -t "$target" "$work/src"
+# 未指定版本時，使用 master 的最新版本 tag（1.0.N；不含 qas. / prd. 前綴）
+if [[ -z "$version" ]]; then
+  version="$(git -C "$work/src" tag --list '1.0.*' --sort=-version:refname | head -n 1)"
+  if [[ -z "$version" ]]; then
+    echo "✗ ${repo} 尚無版本 tag，請先讓該 Repository 的 CI 在 master 跑完" >&2
+    exit 1
+  fi
+fi
 
-echo "==> 推送到 Harbor"
-docker push "$target"
+# 只部署 CI 建立的版本 tag，確保 Harbor Image 與 newTag 都是可追蹤的版本號
+if ! [[ "$version" =~ ^((qas|prd)\.)?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "✗ 版本格式不正確：${version}（應為 1.0.N、qas.1.0.N 或 prd.1.0.N）" >&2
+  exit 1
+fi
+if ! git -C "$work/src" rev-parse --quiet --verify "refs/tags/${version}" >/dev/null; then
+  echo "✗ ${repo} 沒有版本 tag：${version}" >&2
+  exit 1
+fi
 
-echo "==> 更新 ${overlay}/kustomization.yaml 的 newTag → ${sha}"
+git -C "$work/src" checkout --quiet "refs/tags/${version}"
+target="${registry}/${image}:${version}"
+
+# 同一個版本只建置一次：Harbor 已有這個 tag 時直接沿用，不覆蓋既有 Image
+if docker manifest inspect "$target" >/dev/null 2>&1; then
+  echo "==> Harbor 已有 ${target}，略過建置與推送"
+else
+  echo "==> 建置 ${target}"
+  docker build --pull -t "$target" "$work/src"
+
+  echo "==> 推送到 Harbor"
+  docker push "$target"
+fi
+
+echo "==> 更新 ${overlay}/kustomization.yaml 的 newTag → ${version}"
 # 每個 production kustomization 只有一個 images 項目
-SHA="$sha" perl -pi -e 's/^(\s*newTag:\s*).*/$1"$ENV{SHA}"/' "${overlay}/kustomization.yaml"
+TAG="$version" perl -pi -e 's/^(\s*newTag:\s*).*/$1"$ENV{TAG}"/' "${overlay}/kustomization.yaml"
 git --no-pager diff -- "${overlay}/kustomization.yaml"
 
 if $commit; then
   git add "${overlay}/kustomization.yaml"
-  git commit -m "release(${app}): ${sha}"
+  git commit -m "release(${app}): ${version}"
   git push
   echo "已 push，Argo CD 會在下次輪詢（預設約 3 分鐘）時同步。"
 else

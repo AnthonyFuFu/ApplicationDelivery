@@ -88,7 +88,7 @@ TransitVerse 的 `/api/transit` 會在伺服器端使用 TDX 金鑰取得即時�
 
 | 應用程式 | 網址 | Harbor Image | Port | 資料庫（叢集內） | NAS 儲存 | Secret |
 |---|---|---|---|---|---|---|
-| chinese-artwork | `chinese-artwork-api.<DOMAIN>` | `chinese-artwork/chinese-artwork-backend` | 8080 | SQL Server 2022 Express `mssql:1433` | `chinese-artwork/data`：圖片、Data Protection 金鑰 | `chinese-artwork-db` |
+| chinese-artwork | `chinese-artwork.<DOMAIN>` | `chinese-artwork/chinese-artwork-backend` | 8080 | SQL Server 2022 Express `mssql:1433` | `chinese-artwork/data`：圖片、Data Protection 金鑰 | `chinese-artwork-db` |
 | holiday-dessert | `holiday-dessert.<DOMAIN>` | `holiday-dessert/holiday-dessert-backend` | 8080 | MySQL 8.4 `mysql:3306`、Redis 7.4 `redis:6379` | `holiday-dessert/upload`：商品圖片 | `holiday-dessert-db`、`holiday-dessert-secrets` |
 | stock-observation | `stock.<DOMAIN>`（`/` 導向 `/api/index.html`） | `stock-observation/stock-observation` | 8080 | PostgreSQL 17 `postgres:5432` | `stock-observation/videos`：影片 | `stock-observation-db`、`stock-observation-secrets` |
 | transit-verse | `transit.<DOMAIN>` | `transit-verse/transit-verse` | 3000 | — | — | `transit-verse-secrets` |
@@ -117,7 +117,7 @@ TransitVerse 的 `/api/transit` 會在伺服器端使用 TDX 金鑰取得即時�
 
 ```text
 www.example.com                    → GitHub Pages 前端
-chinese-artwork-api.example.com    → Chinese Artwork .NET API
+chinese-artwork.example.com        → Chinese Artwork .NET API
 holiday-dessert.example.com        → Holiday Dessert Spring Boot API
 stock.example.com                  → Stock Observation
 transit.example.com                → TransitVerse
@@ -353,7 +353,7 @@ ApplicationDelivery/
 | stock-observation | 直播功能的 `MEDIA_MTX_HOST`、HLS 位址寫死 `localhost:8888` | 待處理（啟用直播前） |
 | HolidayDessert | `application.yml` 的 `spring.profiles.active: mac` 改為不預設 | 待處理（部署時已由環境變數覆蓋） |
 | HolidayDessert | Google OAuth 登入後導回 `localhost:8081`（`SecurityConfig`） | 待處理（使用 Google 登入前） |
-| chinese-artwork（前端） | 正式環境 `baseUrl` 改為 `https://chinese-artwork-api.<DOMAIN>` | 待處理 |
+| chinese-artwork（前端） | 正式環境 `baseUrl` 改為 `https://chinese-artwork.<DOMAIN>` | 待處理 |
 | holiday-dessert（前端） | 新增 GitHub Pages 部署，`BACKEND_URL` 改用環境變數 | 待處理 |
 | 全部 Java 應用程式 | 加入 Spring Boot Actuator | 建議：可改用 HTTP 健康檢查與 Prometheus 指標 |
 

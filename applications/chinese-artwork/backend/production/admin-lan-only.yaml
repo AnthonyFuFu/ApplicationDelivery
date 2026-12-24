@@ -23,7 +23,7 @@ spec:
   routes:
     # ASP.NET Core 的路由不分大小寫
     - kind: Rule
-      match: Host(`chinese-artwork-api.anthonyfu.duckdns.org`) && PathRegexp(`(?i)^/+admin(/|$)`)
+      match: Host(`chinese-artwork.anthonyfu.duckdns.org`) && PathRegexp(`(?i)^/+admin(/|$)`)
       priority: 1000
       middlewares:
         - name: lan-only
@@ -31,4 +31,4 @@ spec:
         - name: chinese-artwork-backend
           port: 80
   tls:
-    secretName: chinese-artwork-api-tls
+    secretName: chinese-artwork-tls

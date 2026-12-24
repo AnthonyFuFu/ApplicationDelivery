@@ -1,4 +1,4 @@
-# 對外網址：https://chinese-artwork-api.anthonyfu.duckdns.org
+# 對外網址：https://chinese-artwork.anthonyfu.duckdns.org
 # 若要重新測試憑證流程，可暫時改回 letsencrypt-staging（沒有嚴格的申請次數限制）。
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -12,10 +12,10 @@ spec:
   ingressClassName: traefik
   tls:
     - hosts:
-        - chinese-artwork-api.anthonyfu.duckdns.org
-      secretName: chinese-artwork-api-tls
+        - chinese-artwork.anthonyfu.duckdns.org
+      secretName: chinese-artwork-tls
   rules:
-    - host: chinese-artwork-api.anthonyfu.duckdns.org
+    - host: chinese-artwork.anthonyfu.duckdns.org
       http:
         paths:
           - path: /

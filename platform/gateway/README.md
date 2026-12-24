@@ -44,7 +44,7 @@ Kubernetes Ingress
 
 | 子網域 | 目標 | 限制 |
 |--------|------|------|
-| `chinese-artwork-api.<DOMAIN>` | `chinese-artwork/chinese-artwork-backend:80` → 8080 | 公開 |
+| `chinese-artwork.<DOMAIN>` | `chinese-artwork/chinese-artwork-backend:80` → 8080 | 公開 |
 | `holiday-dessert.<DOMAIN>` | `holiday-dessert/holiday-dessert-backend:80` → 8080 | 公開 |
 | `stock.<DOMAIN>` | `stock-observation/stock-observation:80` → 8080 | 公開；`/` 導向 `/api/index.html` |
 | `transit.<DOMAIN>` | `transit-verse/transit-verse:80` → 3000 | 公開 |

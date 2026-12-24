@@ -9,7 +9,7 @@
 網際網路 ──▶ 路由器 TCP 80/443 ──▶ 部署電腦（K3s）
                                      │
                                      └─ Traefik（統一入口，依子網域轉送）
-                                          ├─ chinese-artwork-api.<DOMAIN> → chinese-artwork :8080 ─┐
+                                          ├─ chinese-artwork.<DOMAIN>     → chinese-artwork :8080 ─┐
                                           ├─ holiday-dessert.<DOMAIN>     → holiday-dessert :8080 ─┤
                                           ├─ stock.<DOMAIN>               → stock-observation :8080 ┤─ NAS（NFS）
                                           ├─ transit.<DOMAIN>             → transit-verse :3000     │   圖片、影片、備份
@@ -26,7 +26,7 @@
 |------|------|
 | 部署電腦 | Ubuntu 24.04 LTS、**x86-64**（SQL Server 不支援 ARM）。記憶體建議 16 GB 以上（應用程式與資料庫 limits 合計約 6.3 GB、監控約 1.3 GB，另需 Harbor 約 2 GB、Argo CD 與 K3s 約 1.5 GB，此為估計值）。系統碟建議 256 GB 以上，安裝 Ubuntu 時要把 `ubuntu-lv` 擴大到整顆磁碟 |
 | 固定區網 IP | 在路由器為部署電腦保留固定 IP，填入 `SERVER_LAN_IP` |
-| 網域 DNS | `chinese-artwork-api`、`holiday-dessert`、`stock`、`transit`、`harbor` 五個子網域的 A 記錄指向家中公網 IP（或以 `*.<DOMAIN>` 萬用記錄） |
+| 網域 DNS | `chinese-artwork`、`holiday-dessert`、`stock`、`transit`、`harbor` 五個子網域的 A 記錄指向家中公網 IP（或以 `*.<DOMAIN>` 萬用記錄） |
 | 路由器 | TCP 80、443 轉送到部署電腦。**不要**轉送 6443（Kubernetes API）或 SSH |
 | 公網 IP | 若電信業者使用 CGNAT，連接埠轉送無效，需先向業者申請公網 IP 或改用 Tunnel |
 | NAS | 已開啟 NFS，並依 [nas.md](nas.md) 建立資料夾、設定權限 |
@@ -170,7 +170,7 @@ kubectl -n argocd get applications                     # 全部 Synced / Healthy
 kubectl get pv                                         # NAS 的 PV 皆為 Bound
 kubectl -n holiday-dessert get pods,pvc,ingress,certificate
 curl -kI https://holiday-dessert.<DOMAIN>/
-curl -kI https://chinese-artwork-api.<DOMAIN>/
+curl -kI https://chinese-artwork.<DOMAIN>/
 curl -kI https://stock.<DOMAIN>/
 curl -kI https://transit.<DOMAIN>/
 ```

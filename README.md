@@ -89,7 +89,7 @@ TransitVerse 的 `/api/transit` 會在伺服器端使用 TDX 金鑰取得即時�
 | 應用程式 | 網址 | Harbor Image | Port | 資料庫（叢集內） | NAS 儲存 | Secret |
 |---|---|---|---|---|---|---|
 | chinese-artwork | `chinese-artwork-api.<DOMAIN>` | `chinese-artwork/chinese-artwork-backend` | 8080 | SQL Server 2022 Express `mssql:1433` | `chinese-artwork/data`：圖片、Data Protection 金鑰 | `chinese-artwork-db` |
-| holiday-dessert | `holiday-dessert-api.<DOMAIN>` | `holiday-dessert/holiday-dessert-backend` | 8080 | MySQL 8.4 `mysql:3306`、Redis 7.4 `redis:6379` | `holiday-dessert/upload`：商品圖片 | `holiday-dessert-db`、`holiday-dessert-secrets` |
+| holiday-dessert | `holiday-dessert.<DOMAIN>` | `holiday-dessert/holiday-dessert-backend` | 8080 | MySQL 8.4 `mysql:3306`、Redis 7.4 `redis:6379` | `holiday-dessert/upload`：商品圖片 | `holiday-dessert-db`、`holiday-dessert-secrets` |
 | stock-observation | `stock.<DOMAIN>`（`/` 導向 `/api/index.html`） | `stock-observation/stock-observation` | 8080 | PostgreSQL 17 `postgres:5432` | `stock-observation/videos`：影片 | `stock-observation-db`、`stock-observation-secrets` |
 | transit-verse | `transit.<DOMAIN>` | `transit-verse/transit-verse` | 3000 | — | — | `transit-verse-secrets` |
 | Harbor（只限區網） | `harbor.<DOMAIN>` | — | — | Harbor 內建 | — | `harbor-admin`、`harbor-secret-key` |
@@ -118,7 +118,7 @@ TransitVerse 的 `/api/transit` 會在伺服器端使用 TDX 金鑰取得即時�
 ```text
 www.example.com                    → GitHub Pages 前端
 chinese-artwork-api.example.com    → Chinese Artwork .NET API
-holiday-dessert-api.example.com    → Holiday Dessert Spring Boot API
+holiday-dessert.example.com        → Holiday Dessert Spring Boot API
 stock.example.com                  → Stock Observation
 transit.example.com                → TransitVerse
 ```

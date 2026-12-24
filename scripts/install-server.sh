@@ -68,7 +68,7 @@ rmdir "$mnt"
 
 echo "==> 3. 更新 /etc/hosts"
 hosts_block="# >>> ApplicationDelivery >>>
-${SERVER_LAN_IP} harbor.${DOMAIN} chinese-artwork-api.${DOMAIN} holiday-dessert-api.${DOMAIN} stock.${DOMAIN} transit.${DOMAIN}
+${SERVER_LAN_IP} harbor.${DOMAIN} chinese-artwork-api.${DOMAIN} holiday-dessert.${DOMAIN} stock.${DOMAIN} transit.${DOMAIN}
 # <<< ApplicationDelivery <<<"
 sed -i '/# >>> ApplicationDelivery >>>/,/# <<< ApplicationDelivery <<</d' /etc/hosts
 printf '%s\n' "$hosts_block" >> /etc/hosts

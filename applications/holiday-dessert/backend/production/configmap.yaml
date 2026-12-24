@@ -23,7 +23,7 @@ data:
   SERVER_FORWARDHEADERSSTRATEGY: "framework"
 
   # ---- 原本只寫在開發機 profile 的必要設定（@Value 沒有預設值，缺少會啟動失敗）----
-  WEB_PATH: "https://holiday-dessert-api.anthonyfu.duckdns.org/"     # REPLACE_ME：正式 API 網址
+  WEB_PATH: "https://holiday-dessert.anthonyfu.duckdns.org/"     # REPLACE_ME：正式 API 網址
   USER_WEBBASE: "/app"
   ADMIN_UPLOAD_FILE_PATH: "/data/upload/"                  # 對應 pvc.yaml 掛載的目錄
   LOGBACK_LOGDIR: "/app/logs"

@@ -1,4 +1,4 @@
-# 對外網址：https://holiday-dessert-api.anthonyfu.duckdns.org
+# 對外網址：https://holiday-dessert.anthonyfu.duckdns.org
 # 若要重新測試憑證流程，可暫時改回 letsencrypt-staging（沒有嚴格的申請次數限制）。
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -12,10 +12,10 @@ spec:
   ingressClassName: traefik
   tls:
     - hosts:
-        - holiday-dessert-api.anthonyfu.duckdns.org
-      secretName: holiday-dessert-api-tls
+        - holiday-dessert.anthonyfu.duckdns.org
+      secretName: holiday-dessert-tls
   rules:
-    - host: holiday-dessert-api.anthonyfu.duckdns.org
+    - host: holiday-dessert.anthonyfu.duckdns.org
       http:
         paths:
           - path: /

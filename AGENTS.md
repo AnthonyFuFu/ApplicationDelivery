@@ -96,16 +96,16 @@
 ### Chinese Artwork
 
 ```text
-前端 Repository：https://github.com/AnthonyFuFu/chinese_artwork_angular（master）
+前端 Repository：https://github.com/AnthonyFuFu/chinese-artwork（master）
 前端技術：Angular 21（已部署至 GitHub Pages）
-後端 Repository：https://github.com/AnthonyFuFu/chineseArtwork（master）
+後端 Repository：https://github.com/AnthonyFuFu/ChineseArtwork（master）
 後端技術：.NET 8 / ASP.NET Core MVC、SQL Server
 ```
 
 預期部署：
 
-- `chinese_artwork_angular` 是前後端分離的前端，預設部署至 GitHub Pages。
-- `chineseArtwork` 是 .NET 後端，提供 API，並包含管理資料的後台頁面。
+- `chinese-artwork` 是前後端分離的前端，預設部署至 GitHub Pages。
+- `ChineseArtwork` 是 .NET 後端，提供 API，並包含管理資料的後台頁面。
 - .NET 後端部署至 Kubernetes。
 - Angular 前端從瀏覽器呼叫 .NET API。
 - API 必須有可從外部存取的 HTTPS 網址，並依實際前端網址設定 CORS。
@@ -114,16 +114,16 @@
 ### Holiday Dessert
 
 ```text
-前端 Repository：https://github.com/AnthonyFuFu/holiday_dessert_vue（master）
+前端 Repository：https://github.com/AnthonyFuFu/holiday-dessert（master）
 前端技術：Vue 3
-後端 Repository：https://github.com/AnthonyFuFu/holidayDessert（master）
+後端 Repository：https://github.com/AnthonyFuFu/HolidayDessert（master）
 後端技術：Java 17 / Spring Boot 3、MySQL、Redis（Kafka 選用）
 ```
 
 預期部署：
 
-- `holiday_dessert_vue` 是前後端分離的前端，預設部署至 GitHub Pages。
-- `holidayDessert` 是 Java / Spring Boot 後端，提供 API，並包含管理資料的後台頁面。
+- `holiday-dessert` 是前後端分離的前端，預設部署至 GitHub Pages。
+- `HolidayDessert` 是 Java / Spring Boot 後端，提供 API，並包含管理資料的後台頁面。
 - Spring Boot 後端部署至 Kubernetes。
 - Vue 前端從瀏覽器呼叫 Spring Boot API。
 - API 必須有可從外部存取的 HTTPS 網址，並依實際前端網址設定 CORS。
@@ -132,7 +132,7 @@
 ### Stock Observation
 
 ```text
-Repository：https://github.com/AnthonyFuFu/stock-observation（master）
+Repository：https://github.com/AnthonyFuFu/StockObservation（master）
 技術：Java 21 / Spring Boot 4 WebFlux、R2DBC PostgreSQL
 架構：前後端不分離（所有路徑在 /api 底下）
 ```

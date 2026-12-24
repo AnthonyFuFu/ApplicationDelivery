@@ -31,15 +31,15 @@ done
 
 case "$app" in
   chinese-artwork)
-    repo=https://github.com/AnthonyFuFu/chineseArtwork.git
+    repo=https://github.com/AnthonyFuFu/ChineseArtwork.git
     image=chinese-artwork/chinese-artwork-backend
     overlay=applications/chinese-artwork/backend/production ;;
   holiday-dessert)
-    repo=https://github.com/AnthonyFuFu/holidayDessert.git
+    repo=https://github.com/AnthonyFuFu/HolidayDessert.git
     image=holiday-dessert/holiday-dessert-backend
     overlay=applications/holiday-dessert/backend/production ;;
   stock-observation)
-    repo=https://github.com/AnthonyFuFu/stock-observation.git
+    repo=https://github.com/AnthonyFuFu/StockObservation.git
     image=stock-observation/stock-observation
     overlay=applications/stock-observation/application/production ;;
   transit-verse)

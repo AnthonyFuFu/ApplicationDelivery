@@ -73,11 +73,11 @@ kubectl apply -f bootstrap/root-application.yaml    # 之後一切由 Argo CD �
 
 | 專案 | Repository | 技術與架構 | 部署方式 | 部署設定 |
 |---|---|---|---|---|
-| Chinese Artwork 前端 | [chinese_artwork_angular](https://github.com/AnthonyFuFu/chinese_artwork_angular) | Angular，前後端分離 | GitHub Pages（已部署） | 不在本 Repository |
-| Chinese Artwork 後端 | [chineseArtwork](https://github.com/AnthonyFuFu/chineseArtwork) | .NET 8，提供 API 與後台管理頁面，SQL Server | Kubernetes | [`applications/chinese-artwork/backend`](applications/chinese-artwork/backend) |
-| Holiday Dessert 前端 | [holiday_dessert_vue](https://github.com/AnthonyFuFu/holiday_dessert_vue) | Vue 3，前後端分離 | GitHub Pages（尚未設定部署） | 不在本 Repository |
-| Holiday Dessert 後端 | [holidayDessert](https://github.com/AnthonyFuFu/holidayDessert) | Java 17 / Spring Boot 3，提供 API 與後台管理頁面，MySQL、Redis | Kubernetes | [`applications/holiday-dessert/backend`](applications/holiday-dessert/backend) |
-| Stock Observation | [stock-observation](https://github.com/AnthonyFuFu/stock-observation) | Java 21 / Spring WebFlux，前後端不分離，PostgreSQL | Kubernetes | [`applications/stock-observation/application`](applications/stock-observation/application) |
+| Chinese Artwork 前端 | [chinese-artwork](https://github.com/AnthonyFuFu/chinese-artwork) | Angular，前後端分離 | GitHub Pages（已部署） | 不在本 Repository |
+| Chinese Artwork 後端 | [ChineseArtwork](https://github.com/AnthonyFuFu/ChineseArtwork) | .NET 8，提供 API 與後台管理頁面，SQL Server | Kubernetes | [`applications/chinese-artwork/backend`](applications/chinese-artwork/backend) |
+| Holiday Dessert 前端 | [holiday-dessert](https://github.com/AnthonyFuFu/holiday-dessert) | Vue 3，前後端分離 | GitHub Pages（尚未設定部署） | 不在本 Repository |
+| Holiday Dessert 後端 | [HolidayDessert](https://github.com/AnthonyFuFu/HolidayDessert) | Java 17 / Spring Boot 3，提供 API 與後台管理頁面，MySQL、Redis | Kubernetes | [`applications/holiday-dessert/backend`](applications/holiday-dessert/backend) |
+| Stock Observation | [StockObservation](https://github.com/AnthonyFuFu/StockObservation) | Java 21 / Spring WebFlux，前後端不分離，PostgreSQL | Kubernetes | [`applications/stock-observation/application`](applications/stock-observation/application) |
 | TransitVerse | [TransitVerse](https://github.com/AnthonyFuFu/TransitVerse) | Next.js 16，使用伺服器端 API（`/api/transit`） | Kubernetes | [`applications/transit-verse/application`](applications/transit-verse/application) |
 
 所有 Repository 的預設分支皆為 `master`，本 Repository 也是：[AnthonyFuFu/ApplicationDelivery](https://github.com/AnthonyFuFu/ApplicationDelivery)。
@@ -343,18 +343,18 @@ ApplicationDelivery/
 
 | Repository | 調整 | 狀態 |
 |---|---|---|
-| chineseArtwork | 新增 `Dockerfile`、`.dockerignore` | 已修改 |
-| chineseArtwork | `Program.cs`：加入 `app.UseAuthentication()`、註冊 `IImageService`、CORS（`Cors__AllowedOrigins`，逗號分隔）、連線字串名稱改為 `ChineseArtwork` | 已修改（.NET 8 編譯通過） |
-| holidayDessert | 重寫 `Dockerfile`（安裝 Tesseract、非 root） | 已修改 |
-| holidayDessert | CORS 與 WebSocket 允許來源可由 `APP_CORS_ALLOWEDORIGINS` 追加 | 已修改（編譯通過） |
+| ChineseArtwork | 新增 `Dockerfile`、`.dockerignore` | 已修改 |
+| ChineseArtwork | `Program.cs`：加入 `app.UseAuthentication()`、註冊 `IImageService`、CORS（`Cors__AllowedOrigins`，逗號分隔）、連線字串名稱改為 `ChineseArtwork` | 已修改（.NET 8 編譯通過） |
+| HolidayDessert | 重寫 `Dockerfile`（安裝 Tesseract、非 root） | 已修改 |
+| HolidayDessert | CORS 與 WebSocket 允許來源可由 `APP_CORS_ALLOWEDORIGINS` 追加 | 已修改（編譯通過） |
 | stock-observation | 重寫 `Dockerfile`（非 root、Java 21） | 已修改 |
 | TransitVerse | 新增 `Dockerfile`，`next.config.ts` 加上 `output: "standalone"` | 已修改（建置與啟動測試通過） |
 | stock-observation | 從 `application.yml` 移除 Finnhub 金鑰並到 Finnhub 重新產生 | **待處理**：金鑰已公開 |
 | stock-observation | 直播功能的 `MEDIA_MTX_HOST`、HLS 位址寫死 `localhost:8888` | 待處理（啟用直播前） |
-| holidayDessert | `application.yml` 的 `spring.profiles.active: mac` 改為不預設 | 待處理（部署時已由環境變數覆蓋） |
-| holidayDessert | Google OAuth 登入後導回 `localhost:8081`（`SecurityConfig`） | 待處理（使用 Google 登入前） |
-| chinese_artwork_angular | 正式環境 `baseUrl` 改為 `https://chinese-artwork-api.<DOMAIN>` | 待處理 |
-| holiday_dessert_vue | 新增 GitHub Pages 部署，`BACKEND_URL` 改用環境變數 | 待處理 |
+| HolidayDessert | `application.yml` 的 `spring.profiles.active: mac` 改為不預設 | 待處理（部署時已由環境變數覆蓋） |
+| HolidayDessert | Google OAuth 登入後導回 `localhost:8081`（`SecurityConfig`） | 待處理（使用 Google 登入前） |
+| chinese-artwork（前端） | 正式環境 `baseUrl` 改為 `https://chinese-artwork-api.<DOMAIN>` | 待處理 |
+| holiday-dessert（前端） | 新增 GitHub Pages 部署，`BACKEND_URL` 改用環境變數 | 待處理 |
 | 全部 Java 應用程式 | 加入 Spring Boot Actuator | 建議：可改用 HTTP 健康檢查與 Prometheus 指標 |
 
 ---

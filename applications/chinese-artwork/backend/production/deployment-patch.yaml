@@ -9,6 +9,10 @@ spec:
       containers:
         - name: chinese-artwork-backend
           env:
+            # .NET 預設會監看 /app 底下的每個子資料夾；wwwroot/upload 在 NAS 上有數萬個資料夾，
+            # 逐一註冊要好幾分鐘，會讓啟動檢查逾時。改用輪詢就只檢查實際用到的檔案。
+            - name: DOTNET_USE_POLLING_FILE_WATCHER
+              value: "true"
             # 與 SQL Server 共用 Secret chinese-artwork-db。
             # $(MSSQL_SA_PASSWORD) 由 Kubernetes 以前一個環境變數展開，因此順序不能對調。
             # 密碼不要包含分號（;），否則連線字串會被截斷。

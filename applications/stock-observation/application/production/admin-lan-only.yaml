@@ -1,4 +1,4 @@
-# stock-observation 沒有登入機制，因此影片管理（上傳、刪除）與資料匯入 API 只允許區域網路使用。
+# 管理後台、影片管理（上傳、刪除）與資料匯入除了需要管理員登入，也只允許區域網路使用。
 #
 # 其他路徑仍由 ingress.yaml 處理；http 的請求會先被 ingress.yaml 導向 https，再由這裡檢查來源。
 # 需要 Traefik 保留用戶端來源 IP（見 infrastructure/k3s/traefik-config.yaml）。
@@ -23,7 +23,7 @@ spec:
   routes:
     # Spring 比對路徑時會忽略「;參數」，因此規則也要涵蓋 /api/video;x/admin 這類寫法
     - kind: Rule
-      match: Host(`stock.anthonyfu.duckdns.org`) && PathRegexp(`^/+api(;[^/]*)?/+(video(;[^/]*)?/+admin|import)([;/]|$)`)
+      match: Host(`stock.anthonyfu.duckdns.org`) && PathRegexp(`^/+api(;[^/]*)?/+(admin|video(;[^/]*)?/+admin|import)([;/]|$)`)
       priority: 1000
       middlewares:
         - name: lan-only

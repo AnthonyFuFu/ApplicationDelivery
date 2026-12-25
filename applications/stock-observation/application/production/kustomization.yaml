@@ -25,4 +25,4 @@ patches:
 images:
   - name: stock-observation
     newName: harbor.anthonyfu.duckdns.org/stock-observation/stock-observation
-    newTag: "c06a2b90de16"
+    newTag: "1.0.3"

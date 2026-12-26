@@ -85,6 +85,7 @@ vi secrets/*.env                 # 把 REPLACE_ME 換成真實值；registry.env
 | `chinese-artwork-db.env` | `chinese-artwork/chinese-artwork-db`（SQL Server sa 密碼） |
 | `stock-observation-db.env` | `stock-observation/stock-observation-db`（PostgreSQL 帳密） |
 | `stock-observation.env` | `stock-observation/stock-observation-secrets`（Finnhub） |
+| `chinese-artwork.env` | `chinese-artwork/chinese-artwork-secrets`（前台註冊的 Google 與寄信設定，可不建立） |
 | `transit-verse.env` | `transit-verse/transit-verse-secrets`（TDX，可留空） |
 | `harbor.env` | `harbor/harbor-admin`、`harbor/harbor-secret-key` |
 | `grafana.env` | `monitoring/grafana-admin` |

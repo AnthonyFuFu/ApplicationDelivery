@@ -13,3 +13,6 @@ data:
 
   # 允許跨網域呼叫 API 的前端（逗號分隔），由 scripts/configure.sh 依 FRONTEND_ORIGINS 寫入
   Cors__AllowedOrigins: "https://anthonyfufu.github.io"
+
+  # 前台網址；用 Google 登入後會回到這裡的註冊頁
+  Site__Url: "https://anthonyfufu.github.io/chinese-artwork"

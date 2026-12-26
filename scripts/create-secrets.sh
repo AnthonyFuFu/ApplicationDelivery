@@ -58,6 +58,10 @@ echo "==> 應用程式"
 from_env_file holiday-dessert   holiday-dessert-db        holiday-dessert-db
 from_env_file holiday-dessert   holiday-dessert-secrets   holiday-dessert
 from_env_file chinese-artwork   chinese-artwork-db        chinese-artwork-db
+# 選用：前台註冊的 Google 與寄信設定；更新後要重新啟動後端才會生效
+if [[ -f "$dir/chinese-artwork.env" ]]; then
+  from_env_file chinese-artwork chinese-artwork-secrets   chinese-artwork
+fi
 from_env_file stock-observation stock-observation-db      stock-observation-db
 from_env_file stock-observation stock-observation-secrets stock-observation
 from_env_file transit-verse     transit-verse-secrets     transit-verse

@@ -36,7 +36,7 @@ kubectl -n holiday-dessert exec -i mysql-0 -- sh -c 'mysql -uroot -p"$MYSQL_ROOT
 kubectl -n stock-observation exec -i postgres-0 -- sh -c 'pg_restore -U "$POSTGRES_USER" -d stockdb --no-owner' \
   < stockdb.dump
 # 純 SQL 檔則用：
-kubectl -n stock-observation exec -i postgres-0 -- sh -c 'psql -U "$POSTGRES_USER" -d stockdb' < schema.sql
+kubectl -n stock-observation exec -i postgres-0 -- sh -c 'psql -U "$POSTGRES_USER" -d stockdb -v ON_ERROR_STOP=1' < stockdb.sql
 ```
 
 ### chinese-artwork（SQL Server）

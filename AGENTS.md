@@ -99,7 +99,7 @@
 前端 Repository：https://github.com/AnthonyFuFu/chinese-artwork（master）
 前端技術：Angular 21（已部署至 GitHub Pages）
 後端 Repository：https://github.com/AnthonyFuFu/ChineseArtwork（master）
-後端技術：.NET 8 / ASP.NET Core MVC、SQL Server
+後端技術：.NET 10 / ASP.NET Core MVC、SQL Server
 ```
 
 預期部署：

@@ -74,7 +74,7 @@ kubectl apply -f bootstrap/root-application.yaml    # 之後一切由 Argo CD �
 | 專案 | Repository | 技術與架構 | 部署方式 | 部署設定 |
 |---|---|---|---|---|
 | Chinese Artwork 前端 | [chinese-artwork](https://github.com/AnthonyFuFu/chinese-artwork) | Angular，前後端分離 | GitHub Pages（已部署） | 不在本 Repository |
-| Chinese Artwork 後端 | [ChineseArtwork](https://github.com/AnthonyFuFu/ChineseArtwork) | .NET 8，提供 API 與後台管理頁面，SQL Server | Kubernetes | [`applications/chinese-artwork/backend`](applications/chinese-artwork/backend) |
+| Chinese Artwork 後端 | [ChineseArtwork](https://github.com/AnthonyFuFu/ChineseArtwork) | .NET 10，提供 API 與後台管理頁面，SQL Server | Kubernetes | [`applications/chinese-artwork/backend`](applications/chinese-artwork/backend) |
 | Holiday Dessert 前端 | [holiday-dessert](https://github.com/AnthonyFuFu/holiday-dessert) | Vue 3，前後端分離 | GitHub Pages（尚未設定部署） | 不在本 Repository |
 | Holiday Dessert 後端 | [HolidayDessert](https://github.com/AnthonyFuFu/HolidayDessert) | Java 17 / Spring Boot 4，提供 API 與後台管理頁面，MySQL、Redis | Kubernetes | [`applications/holiday-dessert/backend`](applications/holiday-dessert/backend) |
 | Stock Observation | [StockObservation](https://github.com/AnthonyFuFu/StockObservation) | Java 21 / Spring WebFlux，前後端不分離，PostgreSQL | Kubernetes | [`applications/stock-observation/application`](applications/stock-observation/application) |

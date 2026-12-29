@@ -25,4 +25,4 @@ components:
 images:
   - name: stock-observation
     newName: harbor.anthonyfu.duckdns.org/stock-observation/stock-observation
-    newTag: "1.0.8"
+    newTag: "1.0.9"

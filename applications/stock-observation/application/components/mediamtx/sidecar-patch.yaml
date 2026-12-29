@@ -38,6 +38,20 @@ spec:
             # 告訴瀏覽器要連到哪裡：部署電腦的區網 IP（config/settings.env 的 SERVER_LAN_IP）
             - name: MTX_WEBRTCADDITIONALHOSTS
               value: "192.168.0.188"
+            # 錄影：直播結束後由應用程式取回，存到影片資料夾（NAS）作為回放；這裡只是暫存，一天後自動刪除
+            - name: MTX_PATHDEFAULTS_RECORD
+              value: "yes"
+            - name: MTX_PATHDEFAULTS_RECORDPATH
+              value: "/recordings/%path/%Y-%m-%d_%H-%M-%S-%f"
+            - name: MTX_PATHDEFAULTS_RECORDSEGMENTDURATION
+              value: "12h"
+            - name: MTX_PATHDEFAULTS_RECORDDELETEAFTER
+              value: "24h"
+            # 取回錄影的 API（app.mediamtx.playback-url 的預設值），只接受 Pod 內部的連線
+            - name: MTX_PLAYBACK
+              value: "yes"
+            - name: MTX_PLAYBACKADDRESS
+              value: "127.0.0.1:9996"
           ports:
             - name: webrtc-udp
               containerPort: 30189
@@ -58,3 +72,11 @@ spec:
             capabilities:
               drop:
                 - ALL
+          volumeMounts:
+            - name: recordings
+              mountPath: /recordings
+      volumes:
+        # 畫面約每小時 1.2 GB
+        - name: recordings
+          emptyDir:
+            sizeLimit: 20Gi

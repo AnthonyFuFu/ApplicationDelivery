@@ -117,7 +117,7 @@
 前端 Repository：https://github.com/AnthonyFuFu/holiday-dessert（master）
 前端技術：Vue 3
 後端 Repository：https://github.com/AnthonyFuFu/HolidayDessert（master）
-後端技術：Java 17 / Spring Boot 3、MySQL、Redis（Kafka 選用）
+後端技術：Java 17 / Spring Boot 4、MySQL、Redis（Kafka 選用）
 ```
 
 預期部署：

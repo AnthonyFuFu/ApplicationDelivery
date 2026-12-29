@@ -4,6 +4,21 @@
 
 這份檔案是每次都要遵守的重點。設計新的部署、網路、儲存或機密管理時，先讀 `AGENTS.md` 對應的章節；架構總覽見 `README.md`，安裝見 `docs/bootstrap.md`，資料庫匯入與還原見 `docs/database.md`。
 
+## 開發憲法
+
+- Git 是唯一的正式狀態：叢集裡的每個設定都能從這裡重建。
+- 每次變更都要能說明三件事：影響誰、怎麼確認成功、怎麼退回。
+- 這裡沒有畫面，元件化、SEO、無障礙等前端規範在各應用程式的專案；這裡規範的是系統設計。
+- 規範互相衝突時的順序：安全與資料正確、使用者能不能用（含無障礙）、效能、寫法一致。
+- 先用最簡單的做法。同樣的東西出現第二次才抽共用，真的有多種做法才用設計模式。
+- 新寫的程式必須符合規範。各份規範最後的「尚未達到」是舊程式的落差：改到那裡時提出來，由使用者決定要不要一起改；補好後刪掉那一行。
+
+各主題的規範，改到相關檔案時會自動載入；設計新功能前，先讀相關的幾份：
+
+- `.claude/rules/system-design.md`：系統設計：架構與設定分層
+- `.claude/rules/reliability.md`：可靠性：健康檢查、資源與回復
+- `.claude/rules/security.md`：安全設計
+
 ## 必須遵守
 
 - **push 到 `master` 就等於部署**：Argo CD 會直接套用到正式站。push、部署、修改正式資料庫，每次都要使用者同意；上一次的同意不能沿用。
@@ -25,13 +40,6 @@
 2. 資料表有變動時，備份後先更新正式資料庫。
 3. 在這裡執行 `release.sh`，確認差異後 commit（`release(<app>): 1.0.N`）並 push。
 4. 等 Argo CD 顯示 Synced、Healthy，再打開正式網址確認；只看到 Pod 在執行不算完成。
-
-## 設定慣例
-
-- 應用程式用 Kustomize 的 `base/` 加 `production/`；平台元件由 Argo CD 引用 Helm Chart，搭配 `platform/*/values.yaml`。
-- Image 版本只寫在 `production/kustomization.yaml`，使用 CI 的版本 tag，不用 `latest` 或 commit SHA。
-- 每個應用程式有自己的 Namespace 與資料庫；資料庫放本機磁碟，圖片、影片與備份放 NAS。
-- 新增 `production/` 目錄時，也要加進 `scripts/validate.sh` 的清單。
 
 ## 容易誤會的地方
 

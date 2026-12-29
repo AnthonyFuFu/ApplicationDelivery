@@ -288,7 +288,7 @@ ApplicationDelivery/
 | 圖片、影片 | NAS（NFS 靜態 PV，`ReadWriteMany`、`Retain`） | 應用程式更新時新舊 Pod 可同時掛載，使用 RollingUpdate |
 | 資料庫 | 部署電腦本機磁碟（`local-path`） | 不放在 NFS，避免損壞與效能問題 |
 | 資料庫備份 | NAS `backups/<應用程式>/` | 每日 CronJob，保留 14 天 |
-| Harbor Image | 部署電腦本機磁碟（`local-path`，30Gi） | 部署電腦只有 238 GB；請在 Harbor 設定 Tag 保留規則（例如每個 Image 保留最近 10 版）並定期 GC |
+| Harbor Image | 部署電腦本機磁碟（`local-path`，30Gi） | 部署電腦只有 238 GB；Harbor 每天只留每個專案最近推送的 5 版，每週日 GC（設定在 Harbor 介面，重裝要重設）；本機 Docker 由 `scripts/docker-cleanup.sh` 每天清理 |
 
 - NAS 的資料夾結構與權限見 [`docs/nas.md`](docs/nas.md)。
 - 匯入既有資料、手動備份與還原見 [`docs/database.md`](docs/database.md)。

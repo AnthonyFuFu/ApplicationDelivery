@@ -37,18 +37,4 @@ echo "==> infrastructure/k3s/traefik-config.yaml"
 kubeconform -strict -summary -schema-location default -schema-location "${CRD_SCHEMAS}" \
   -ignore-missing-schemas infrastructure/k3s/traefik-config.yaml || status=1
 
-# 選用元件（預設未啟用）也要能建置
-echo "==> stock-observation + mediamtx component"
-# kustomize 不接受絕對路徑的 resources，因此在應用程式目錄下建立暫時的 overlay
-tmp="$(mktemp -d applications/stock-observation/application/.validate-XXXXXX)"
-trap 'rm -rf "${tmp}"' EXIT
-cat > "${tmp}/kustomization.yaml" <<'YAML'
-resources:
-  - ../production
-components:
-  - ../components/mediamtx
-YAML
-kustomize build "${tmp}" \
-  | kubeconform -strict -summary -schema-location default -ignore-missing-schemas || status=1
-
 exit "${status}"

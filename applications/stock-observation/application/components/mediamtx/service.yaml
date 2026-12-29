@@ -1,0 +1,24 @@
+# 主播的瀏覽器傳送影像（WebRTC）的入口，只在區域網路使用，路由器不需要轉送。
+# 優先使用 UDP；UDP 被擋時改用 TCP。
+apiVersion: v1
+kind: Service
+metadata:
+  name: stock-observation-webrtc
+  labels:
+    app.kubernetes.io/name: stock-observation
+    app.kubernetes.io/part-of: stock-observation
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: stock-observation
+  ports:
+    - name: webrtc-udp
+      protocol: UDP
+      port: 30189
+      targetPort: webrtc-udp
+      nodePort: 30189
+    - name: webrtc-tcp
+      protocol: TCP
+      port: 30189
+      targetPort: webrtc-tcp
+      nodePort: 30189

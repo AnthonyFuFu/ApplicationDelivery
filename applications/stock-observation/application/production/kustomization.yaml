@@ -17,12 +17,12 @@ resources:
 patches:
   - path: deployment-patch.yaml
 
-# 直播功能需要 MediaMTX。確認要啟用時取消註解（見 ../components/mediamtx/README.md）
-# components:
-#   - ../components/mediamtx
+# 直播功能需要的 MediaMTX（見 ../components/mediamtx/README.md）
+components:
+  - ../components/mediamtx
 
 # 發布新版本後更新 newTag，使用應用程式 Repository CI 建立的版本 tag（例如 1.0.5），不使用 commit SHA 或 latest
 images:
   - name: stock-observation
     newName: harbor.anthonyfu.duckdns.org/stock-observation/stock-observation
-    newTag: "1.0.7"
+    newTag: "1.0.8"

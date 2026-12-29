@@ -1,6 +1,6 @@
 # 以 sidecar 方式在同一個 Pod 內執行 MediaMTX。
-# stock-observation 的 LiveStreamService 寫死連到 http://localhost:8888 取得 HLS，
-# 同一個 Pod 內的容器共用 localhost，因此不需要修改程式就能代理直播。
+# 應用程式以 localhost 連到 MediaMTX（app.mediamtx.hls-url、app.mediamtx.webrtc-url 的預設值），
+# 推流與觀看都由應用程式檢查登入身分後轉送，所以 HLS 與 WHIP 只接受 Pod 內部的連線。
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -13,15 +13,37 @@ spec:
           # 版本與 stock-observation 專案內附的 mediamtx_v1.18.2 一致
           image: bluenviron/mediamtx:1.18.2
           imagePullPolicy: IfNotPresent
+          env:
+            # 沒有使用的推流方式全部關閉；RTMP 沒有驗證，不能對外開放
+            - name: MTX_RTSP
+              value: "no"
+            - name: MTX_RTMP
+              value: "no"
+            - name: MTX_SRT
+              value: "no"
+            - name: MTX_HLSADDRESS
+              value: "127.0.0.1:8888"
+            # 一般 HLS：延遲約 3 到 5 秒，但比低延遲模式穩定，iPhone 也能播放
+            - name: MTX_HLSVARIANT
+              value: "fmp4"
+            - name: MTX_WEBRTCADDRESS
+              value: "127.0.0.1:8889"
+            # 影像不經過 Traefik，由主播的瀏覽器直接傳到這個埠（service.yaml 的 NodePort，號碼必須相同）
+            - name: MTX_WEBRTCLOCALUDPADDRESS
+              value: ":30189"
+            - name: MTX_WEBRTCLOCALTCPADDRESS
+              value: ":30189"
+            - name: MTX_WEBRTCIPSFROMINTERFACES
+              value: "no"
+            # 告訴瀏覽器要連到哪裡：部署電腦的區網 IP（config/settings.env 的 SERVER_LAN_IP）
+            - name: MTX_WEBRTCADDITIONALHOSTS
+              value: "192.168.0.188"
           ports:
-            - name: rtmp
-              containerPort: 1935
-              protocol: TCP
-            - name: hls
-              containerPort: 8888
-              protocol: TCP
-            - name: webrtc
-              containerPort: 8889
+            - name: webrtc-udp
+              containerPort: 30189
+              protocol: UDP
+            - name: webrtc-tcp
+              containerPort: 30189
               protocol: TCP
           resources:
             requests:
@@ -29,9 +51,10 @@ spec:
               memory: 32Mi
             limits:
               cpu: 500m
-              memory: 128Mi
+              memory: 256Mi
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop:
                 - ALL

@@ -249,7 +249,7 @@ ApplicationDelivery/
 │   ├── stock-observation/
 │   │   ├── application/
 │   │   │   ├── base/
-│   │   │   ├── components/mediamtx/   # 選用：直播用 MediaMTX sidecar
+│   │   │   ├── components/mediamtx/   # 直播用 MediaMTX sidecar
 │   │   │   └── production/
 │   │   └── database/           # PostgreSQL + 每日備份到 NAS
 │   └── transit-verse/
@@ -350,7 +350,7 @@ ApplicationDelivery/
 | stock-observation | 重寫 `Dockerfile`（非 root、Java 21） | 已修改 |
 | TransitVerse | 新增 `Dockerfile`，`next.config.ts` 加上 `output: "standalone"` | 已修改（建置與啟動測試通過） |
 | stock-observation | 從 `application.yml` 移除 Finnhub 金鑰並到 Finnhub 重新產生 | **待處理**：金鑰已公開 |
-| stock-observation | 直播功能的 `MEDIA_MTX_HOST`、HLS 位址寫死 `localhost:8888` | 待處理（啟用直播前） |
+| stock-observation | 瀏覽器推流改由後端轉送（沿用 HTTPS 與登入身分），不再連到 `http://…:8889` | 已修改 |
 | HolidayDessert | `application.yml` 的 `spring.profiles.active: mac` 改為不預設 | 待處理（部署時已由環境變數覆蓋） |
 | HolidayDessert | Google OAuth 登入後導回 `localhost:8081`（`SecurityConfig`） | 待處理（使用 Google 登入前） |
 | chinese-artwork（前端） | 正式環境 `baseUrl` 改為 `https://chinese-artwork.<DOMAIN>` | 待處理 |
@@ -372,7 +372,6 @@ ApplicationDelivery/
 - 部署電腦的作業系統與規格。腳本假設 Ubuntu 24.04、x86-64；requests / limits 為初始估計值，建議記憶體 16 GB 以上（目前部署電腦：i3-9100F 4 核、16 GB、238 GB NVMe）。
 - 是否具有公網 IP，或是否使用 CGNAT。
 - HolidayDessert 使用的 OpenSearch、Kafka 是否需要部署（目前 `OPENSEARCH_IP` 為 `REPLACE_ME`）。
-- stock-observation 直播功能是否啟用，以及 RTMP / WebRTC 的對外方式。
 - 是否改由 GitHub Actions 發布 Image（需要能連到區網內 Harbor 的 self-hosted runner）；目前以 `scripts/release.sh` 在部署電腦手動發布。
 - 機密資料管理方式；目前以 `create-secrets.sh` 手動建立，日後可評估 SOPS + age 或 Sealed Secrets。
 

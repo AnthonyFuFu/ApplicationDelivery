@@ -55,5 +55,5 @@ Kubernetes Ingress
 | 項目 | 說明 |
 |------|------|
 | HTTP 自動導向 HTTPS | 可在 `traefik-config.yaml` 加入導向設定；需先確認 K3s 內建 Traefik Chart 版本的參數名稱，並確認不影響 HTTP-01 驗證 |
-| RTMP / WebRTC 對外 | stock-observation 直播推流需要額外的 TCP / UDP entrypoint，尚未規劃 |
+| RTMP / WebRTC 對外 | stock-observation 只能在區域網路開直播（NodePort 30189），不對外開放推流 |
 | 管理介面 | Argo CD、Grafana 不透過 Traefik 對外公開（以 `kubectl port-forward` 存取）；需要外部管理時優先使用 VPN |

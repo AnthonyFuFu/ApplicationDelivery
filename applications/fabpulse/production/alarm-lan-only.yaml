@@ -1,4 +1,4 @@
-# 還沒有登入功能，所以對外只開放查看；處理警報、判定批次與借用設備只允許區域網路。
+# 還沒有登入功能，所以對外只開放查看；處理警報、判定批次、投片、觸發模擬情境與借用設備只允許區域網路。
 #
 # 其他請求仍由 ingress.yaml 處理。會修改資料的 API 都不是用 GET，因此限制 GET、HEAD、OPTIONS 以外的所有方法。
 # 需要 Traefik 保留用戶端來源 IP（見 infrastructure/k3s/traefik-config.yaml）。

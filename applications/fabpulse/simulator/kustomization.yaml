@@ -1,4 +1,4 @@
-# 觸發情境的網址沒有登入保護，所以不直接對外；網頁的操作經過前端轉送，並由 production/alarm-lan-only.yaml 限制區域網路
+# 觸發情境的網址不直接對外；網頁的操作經過前端轉送，並由 production/write-rate-limit.yaml 限制頻率
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 

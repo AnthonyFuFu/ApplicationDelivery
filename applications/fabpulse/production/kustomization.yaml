@@ -14,6 +14,6 @@ resources:
   - ../frontend
   - middleware.yaml
   - ingress.yaml
-  - alarm-lan-only.yaml
+  - write-rate-limit.yaml
   - network-policy.yaml
   # secret.example.yaml 只是範例，刻意不列在這裡

@@ -44,11 +44,13 @@ spec:
           containers:
             - name: pg-dump
               image: postgres:18-alpine
+              # 新的 Pod 要等幾秒，NetworkPolicy 才會放行，所以先等到連得上資料庫
               command:
                 - sh
                 - -c
                 - >-
                   set -e;
+                  for i in $(seq 30); do pg_isready -q -h postgres && break; sleep 2; done;
                   f="/backup/fabpulse-$(TZ=Asia/Taipei date +%Y%m%d-%H%M%S).dump";
                   pg_dump -h postgres -U "$PGUSER" -d fabpulse -Fc -f "$f.partial";
                   mv "$f.partial" "$f";

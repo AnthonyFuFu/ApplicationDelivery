@@ -1,0 +1,82 @@
+# FabPulse 本機開發環境，帳號密碼只供本機使用；不由 Argo CD 部署。
+# 預設三個專案放在同一個資料夾：ApplicationDelivery、FabPulse、fab-pulse。
+# 資料夾名稱或位置不同時，用環境變數 FABPULSE_BACKEND_DIR、FABPULSE_FRONTEND_DIR 指定。
+name: fabpulse
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: fabpulse
+      POSTGRES_USER: fabpulse
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-fabpulse}
+    ports:
+      # 使用 5433，避免和本機已安裝的 PostgreSQL 衝突
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U fabpulse -d fabpulse"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mosquitto:
+    image: eclipse-mosquitto:2.1-alpine
+    ports:
+      - "127.0.0.1:1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto-data:/mosquitto/data
+    healthcheck:
+      test: ["CMD", "mosquitto_sub", "-h", "127.0.0.1", "-t", "$$SYS/broker/uptime", "-C", "1", "-W", "2"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # 以下只在加上 --profile app 時啟動；平常開發只需要資料庫與 MQTT Broker
+  backend:
+    profiles: [app]
+    build: ${FABPULSE_BACKEND_DIR:-../../../../FabPulse}
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/fabpulse
+      DB_USERNAME: fabpulse
+      DB_PASSWORD: ${DB_PASSWORD:-fabpulse}
+      MQTT_HOST: mosquitto
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mosquitto:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 60s
+
+  simulator:
+    profiles: [app]
+    build: ${FABPULSE_BACKEND_DIR:-../../../../FabPulse}/simulator
+    environment:
+      MQTT_HOST: mosquitto
+      SIMULATOR_SCENARIO: ${SIMULATOR_SCENARIO:-normal-operation}
+    ports:
+      - "127.0.0.1:8090:8090"
+    depends_on:
+      # 後端第一次訂閱之前，Broker 不會保留訊息，所以等後端就緒再開始回報
+      backend:
+        condition: service_healthy
+
+  frontend:
+    profiles: [app]
+    build: ${FABPULSE_FRONTEND_DIR:-../../../../fab-pulse}
+    ports:
+      - "127.0.0.1:8088:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  mosquitto-data:

@@ -79,6 +79,8 @@ kubectl apply -f bootstrap/root-application.yaml    # 之後一切由 Argo CD �
 | Holiday Dessert 後端 | [HolidayDessert](https://github.com/AnthonyFuFu/HolidayDessert) | Java 17 / Spring Boot 4，提供 API 與後台管理頁面，MySQL、Redis | Kubernetes | [`applications/holiday-dessert/backend`](applications/holiday-dessert/backend) |
 | Stock Observation | [StockObservation](https://github.com/AnthonyFuFu/StockObservation) | Java 21 / Spring WebFlux，前後端不分離，PostgreSQL | Kubernetes | [`applications/stock-observation/application`](applications/stock-observation/application) |
 | TransitVerse | [TransitVerse](https://github.com/AnthonyFuFu/TransitVerse) | Next.js 16，使用伺服器端 API（`/api/transit`） | Kubernetes | [`applications/transit-verse/application`](applications/transit-verse/application) |
+| FabPulse 前端 | [fab-pulse](https://github.com/AnthonyFuFu/fab-pulse) | React 19，前後端分離 | 尚未部署，目前只有本機環境 | [`applications/fabpulse/local`](applications/fabpulse) |
+| FabPulse 後端 | [FabPulse](https://github.com/AnthonyFuFu/FabPulse) | Java 21 / Spring Boot 4 與設備模擬器，PostgreSQL、MQTT | 尚未部署，目前只有本機環境 | [`applications/fabpulse/local`](applications/fabpulse) |
 
 所有 Repository 的預設分支皆為 `master`，本 Repository 也是：[AnthonyFuFu/ApplicationDelivery](https://github.com/AnthonyFuFu/ApplicationDelivery)。
 
@@ -252,8 +254,10 @@ ApplicationDelivery/
 │   │   │   ├── components/mediamtx/   # 直播用 MediaMTX sidecar
 │   │   │   └── production/
 │   │   └── database/           # PostgreSQL + 每日備份到 NAS
-│   └── transit-verse/
-│       └── application/{base,production}/
+│   ├── transit-verse/
+│   │   └── application/{base,production}/
+│   └── fabpulse/
+│       └── local/              # 本機 Docker Compose，不由 Argo CD 部署
 ├── templates/github-actions/
 │   └── harbor-release.yml      # 給應用程式 Repository 使用的發布範本
 └── docs/
@@ -270,6 +274,7 @@ ApplicationDelivery/
 - `application/`：整個應用程式作為一個單位部署時，存放其 Kubernetes 設定。
 - `base/`：應用程式共用的基礎設定。
 - `production/`：正式環境的設定或差異。
+- `local/`：本機開發用的 Docker Compose，不由 Argo CD 部署。
 - `platform/`：供多個應用程式共用的平台服務。
 - `clusters/production/`：正式叢集的組裝或叢集層設定。
 - `bootstrap/`：建立 Argo CD 管理關係所需的初始設定。

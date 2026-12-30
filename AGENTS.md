@@ -158,6 +158,19 @@ Repository：https://github.com/AnthonyFuFu/TransitVerse（master）
 - 不要只根據「前端」或「Next.js」名稱推斷它一定是靜態網站。
 - 修改部署方式前，先確認專案是否使用需要 Next.js Server 執行的功能。
 
+### FabPulse
+
+```text
+前端 Repository：https://github.com/AnthonyFuFu/fab-pulse（master）
+前端技術：React 19 / TypeScript / Vite
+後端 Repository：https://github.com/AnthonyFuFu/FabPulse（master）
+後端技術：Java 21 / Spring Boot 4、PostgreSQL、MQTT（Mosquitto），simulator/ 為設備模擬器
+```
+
+- 目前只有本機開發用的 `applications/fabpulse/local/`（Docker Compose），不由 Argo CD 部署。
+- Kubernetes 設定在 FabPulse 規格書的 Milestone 6 加入；前端與後端都使用容器。
+- 後端使用固定的 MQTT client ID，同一時間只能執行一個 Pod，更新策略必須是 `Recreate`。
+
 ---
 
 ## 5. GitHub Pages 與後端 API 的整合原則
@@ -273,10 +286,12 @@ ApplicationDelivery/
     │   │   ├── base/
     │   │   └── production/
     │   └── database/      # PostgreSQL
-    └── transit-verse/
-        └── application/
-            ├── base/
-            └── production/
+    ├── transit-verse/
+    │   └── application/
+    │       ├── base/
+    │       └── production/
+    └── fabpulse/
+        └── local/         # 本機 Docker Compose，不由 Argo CD 部署
 ```
 
 各資料夾用途：

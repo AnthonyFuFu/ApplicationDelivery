@@ -46,6 +46,8 @@ spec:
           env:
             - name: BACKEND_URL
               value: http://backend:8080
+            - name: SIMULATOR_URL
+              value: http://simulator:8090
           resources:
             requests:
               cpu: 20m

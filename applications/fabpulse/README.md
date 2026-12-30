@@ -16,9 +16,9 @@
 
 ## Kubernetes
 
-網址是 `https://fabpulse.<DOMAIN>`。還沒有登入功能，所以對外只開放查看，處理警報、判定批次與借用設備只允許區域網路。
+網址是 `https://fabpulse.<DOMAIN>`。還沒有登入功能，所以對外只開放查看，處理警報、判定批次、投片、觸發模擬情境與借用設備只允許區域網路。
 
-要做這些操作的電腦，必須在 hosts 檔加上 `<SERVER_LAN_IP> fabpulse.<DOMAIN>`。否則連線會經過路由器繞回來，來源變成家中的公網 IP，會被當成外部連線而拒絕（403）。資料庫、Broker 與模擬器只接受同一個 Namespace 的連線。
+要做這些操作的電腦，必須在 hosts 檔加上 `<SERVER_LAN_IP> fabpulse.<DOMAIN>`。否則連線會經過路由器繞回來，來源變成家中的公網 IP，會被當成外部連線而拒絕（403）。資料庫、Broker 與模擬器只接受同一個 Namespace 的連線，網頁的「模擬」頁由前端轉送到模擬器。
 
 發布新版本，三個應用程式各自發布：
 
@@ -28,7 +28,7 @@
 
 資料表由 `fabpulse.sql` 建立，見 [docs/database.md](../../docs/database.md)。
 
-觸發模擬情境（停機、失聯等），另開一個終端機保持連線：
+觸發模擬情境（停機、失聯等）最簡單的方法是網站的「模擬」頁。也可以用指令，另開一個終端機保持連線：
 
 ```bash
 kubectl -n fabpulse port-forward deploy/simulator 8090:8090

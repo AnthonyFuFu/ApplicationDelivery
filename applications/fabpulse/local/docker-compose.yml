@@ -85,6 +85,9 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+      # nginx 啟動時要找得到模擬器的位址
+      simulator:
+        condition: service_started
 
   # 以下只在加上 --profile monitoring 時啟動；只開放這台電腦連線，所以不需要登入
   prometheus:

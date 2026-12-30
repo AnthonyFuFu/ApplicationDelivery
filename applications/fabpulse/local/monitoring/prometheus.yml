@@ -1,0 +1,9 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: fabpulse-backend
+    metrics_path: /actuator/prometheus
+    static_configs:
+      # 後端在容器裡執行（--profile app），或在這台電腦用 STS 執行；沒有使用的那一個會顯示 DOWN，屬於正常
+      - targets: ["backend:8080", "host.docker.internal:8080"]

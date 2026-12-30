@@ -34,7 +34,15 @@ docker compose -f applications/fabpulse/local/docker-compose.yml up -d
 docker compose -f applications/fabpulse/local/docker-compose.yml --profile app up -d --build
 ```
 
-停止時把 `up -d` 之後的部分換成 `down`；加上 `-v` 會一併刪除資料庫內容。
+加上監控（Prometheus 與 Grafana），可以和上面任一種一起使用：
+
+```bash
+docker compose -f applications/fabpulse/local/docker-compose.yml --profile monitoring up -d
+```
+
+資料庫第一次啟動時會自動執行 `FabPulse/fabpulse.sql`，建立資料表與假資料。
+
+停止時把 `up -d` 之後的部分換成 `down`，前面的 `--profile` 要和啟動時相同；加上 `-v` 會一併刪除資料庫與監控的內容。
 
 | 服務 | 位址 |
 |---|---|
@@ -42,5 +50,11 @@ docker compose -f applications/fabpulse/local/docker-compose.yml --profile app u
 | 模擬器 | http://localhost:8090/api/v1/scenarios |
 | PostgreSQL | `localhost:5433` |
 | MQTT Broker | `localhost:1883` |
+| Grafana 儀表板 | http://localhost:3030 ，不需要登入 |
+| Prometheus | http://localhost:9090 |
+
+Prometheus 會同時找容器裡的後端與這台電腦上用 STS 執行的後端（8080），沒有使用的那一個顯示 DOWN 屬於正常。
+
+儀表板在 `monitoring/dashboards/fabpulse.json`。在 Grafana 畫面上的修改不會保存，要改就改這個檔案。
 
 原始碼的資料夾名稱或位置不同時，用環境變數 `FABPULSE_BACKEND_DIR`、`FABPULSE_SIMULATOR_DIR`、`FABPULSE_FRONTEND_DIR` 指定完整路徑。Linux 會區分大小寫。

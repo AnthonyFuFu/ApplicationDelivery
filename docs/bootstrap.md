@@ -86,7 +86,7 @@ vi secrets/*.env                 # 把 REPLACE_ME 換成真實值；registry.env
 | `stock-observation-db.env` | `stock-observation/stock-observation-db`（PostgreSQL 帳密） |
 | `stock-observation.env` | `stock-observation/stock-observation-secrets`（Finnhub） |
 | `chinese-artwork.env` | `chinese-artwork/chinese-artwork-secrets`（前台註冊的 Google 與寄信設定，可不建立） |
-| `transit-verse.env` | `transit-verse/transit-verse-secrets`（TDX，可留空） |
+| `transit-verse.env` | `transit-verse/transit-verse-secrets`（TDX，可留空）；目前不部署，恢復時才需要 |
 | `fabpulse.env` | `fabpulse/fabpulse-secrets`（PostgreSQL、MQTT 帳密） |
 | `harbor.env` | `harbor/harbor-admin`、`harbor/harbor-secret-key` |
 | `grafana.env` | `monitoring/grafana-admin` |
@@ -154,7 +154,6 @@ kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.pas
 ./scripts/release.sh chinese-artwork   --commit
 ./scripts/release.sh holiday-dessert   --commit
 ./scripts/release.sh stock-observation --commit
-./scripts/release.sh transit-verse     --commit
 ./scripts/release.sh fabpulse-backend   --commit
 ./scripts/release.sh fabpulse-frontend  --commit
 ./scripts/release.sh fabpulse-simulator --commit
@@ -177,7 +176,6 @@ kubectl -n holiday-dessert get pods,pvc,ingress,certificate
 curl -kI https://holiday-dessert.<DOMAIN>/
 curl -kI https://chinese-artwork.<DOMAIN>/
 curl -kI https://stock.<DOMAIN>/
-curl -kI https://transit.<DOMAIN>/
 ```
 
 應用程式的 Ingress 先使用 `letsencrypt-staging`（瀏覽器會顯示不受信任，`curl` 需加 `-k`）。確認四個憑證都能簽發後切換成正式憑證：

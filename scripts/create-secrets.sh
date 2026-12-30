@@ -49,7 +49,7 @@ from_env_file() { # <namespace> <secret-name> <env-file-name>
 
 # registry.env（Harbor Robot Account）要等 Harbor 架好才能建立，因此不列為必要
 for f in holiday-dessert-db holiday-dessert chinese-artwork-db stock-observation-db \
-         stock-observation transit-verse fabpulse harbor grafana; do
+         stock-observation fabpulse harbor grafana; do
   require "$f" || true
 done
 [[ $missing -eq 0 ]] || { echo "請先補齊上述檔案。" >&2; exit 1; }
@@ -64,7 +64,10 @@ if [[ -f "$dir/chinese-artwork.env" ]]; then
 fi
 from_env_file stock-observation stock-observation-db      stock-observation-db
 from_env_file stock-observation stock-observation-secrets stock-observation
-from_env_file transit-verse     transit-verse-secrets     transit-verse
+# TransitVerse 目前不部署；恢復部署後才需要建立
+if grep -qE '^ *- transit-verse.yaml' clusters/production/applications/kustomization.yaml; then
+  from_env_file transit-verse   transit-verse-secrets     transit-verse
+fi
 from_env_file fabpulse          fabpulse-secrets          fabpulse
 
 echo "==> Harbor"
@@ -85,6 +88,7 @@ echo "==> 從 Harbor 拉取 Image 的憑證（harbor-registry）"
 if [[ -f "$dir/registry.env" ]] && ! grep -q REPLACE_ME "$dir/registry.env"; then
   domain="$(grep -E '^DOMAIN=' config/settings.env | cut -d= -f2-)"
   for ns in chinese-artwork holiday-dessert stock-observation transit-verse fabpulse; do
+    [[ "$ns" != transit-verse ]] || grep -qE '^ *- transit-verse.yaml' clusters/production/applications/kustomization.yaml || continue
     ensure_ns "$ns"
     kubectl -n "$ns" create secret docker-registry harbor-registry \
       --docker-server="harbor.${domain}" \

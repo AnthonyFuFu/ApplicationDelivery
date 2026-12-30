@@ -385,7 +385,7 @@
         "x": 12,
         "y": 5,
         "w": 4,
-        "h": 5
+        "h": 8
       },
       "targets": [
         {
@@ -450,7 +450,7 @@
         "x": 16,
         "y": 5,
         "w": 4,
-        "h": 5
+        "h": 8
       },
       "targets": [
         {
@@ -515,7 +515,7 @@
         "x": 20,
         "y": 5,
         "w": 4,
-        "h": 5
+        "h": 8
       },
       "targets": [
         {
@@ -564,13 +564,220 @@
       }
     },
     {
+      "id": 25,
+      "type": "stat",
+      "title": "CPU 用量",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 4,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(node_cpu_seconds_total{mode=\"idle\"})-sum(rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))",
+          "legendFormat": "已用",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "expr": "count(node_cpu_seconds_total{mode=\"idle\"})",
+          "legendFormat": "總共",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: 核心",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "orientation": "vertical",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 18
+        }
+      }
+    },
+    {
+      "id": 26,
+      "type": "stat",
+      "title": "記憶體用量",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 10,
+        "w": 4,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_memory_MemTotal_bytes-node_memory_MemAvailable_bytes",
+          "legendFormat": "已用",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "expr": "node_memory_MemTotal_bytes",
+          "legendFormat": "總共",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "orientation": "vertical",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 18
+        }
+      }
+    },
+    {
+      "id": 27,
+      "type": "stat",
+      "title": "硬碟用量",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 10,
+        "w": 4,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_filesystem_size_bytes{mountpoint=\"/\",fstype=\"ext4\"}-node_filesystem_avail_bytes{mountpoint=\"/\",fstype=\"ext4\"}",
+          "legendFormat": "已用",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "expr": "node_filesystem_size_bytes{mountpoint=\"/\",fstype=\"ext4\"}",
+          "legendFormat": "總共",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "orientation": "vertical",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 18
+        }
+      }
+    },
+    {
       "id": 10,
       "type": "row",
       "title": "網站流量",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 10,
+        "y": 13,
         "w": 24,
         "h": 1
       },
@@ -587,7 +794,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 11,
+        "y": 14,
         "w": 8,
         "h": 8
       },
@@ -638,7 +845,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 11,
+        "y": 14,
         "w": 8,
         "h": 8
       },
@@ -689,7 +896,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 11,
+        "y": 14,
         "w": 8,
         "h": 8
       },
@@ -736,7 +943,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 19,
+        "y": 22,
         "w": 24,
         "h": 1
       },
@@ -746,14 +953,14 @@
       "id": 15,
       "type": "timeseries",
       "title": "CPU 與記憶體使用率",
-      "description": "",
+      "description": "滑鼠移到圖上可以看到當時的實際用量",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
         "x": 0,
-        "y": 20,
+        "y": 23,
         "w": 12,
         "h": 8
       },
@@ -775,6 +982,24 @@
             "type": "prometheus",
             "uid": "prometheus"
           }
+        },
+        {
+          "refId": "C",
+          "expr": "count(node_cpu_seconds_total{mode=\"idle\"})-sum(rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))",
+          "legendFormat": "CPU 用量",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "D",
+          "expr": "node_memory_MemTotal_bytes-node_memory_MemAvailable_bytes",
+          "legendFormat": "記憶體用量",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
         }
       ],
       "fieldConfig": {
@@ -789,7 +1014,88 @@
             "spanNulls": 180000
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CPU 用量"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: 核心"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "hidden"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 0
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": false,
+                  "legend": true,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "記憶體用量"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "hidden"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 0
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": false,
+                  "legend": true,
+                  "tooltip": false
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -814,7 +1120,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 20,
+        "y": 23,
         "w": 12,
         "h": 8
       },
@@ -870,7 +1176,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 28,
+        "y": 31,
         "w": 24,
         "h": 1
       },
@@ -887,7 +1193,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 29,
+        "y": 32,
         "w": 12,
         "h": 9
       },
@@ -938,7 +1244,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 29,
+        "y": 32,
         "w": 12,
         "h": 9
       },
@@ -980,7 +1286,7 @@
     },
     {
       "id": 20,
-      "type": "bargauge",
+      "type": "table",
       "title": "記憶體用到上限的比例",
       "description": "接近 100% 時服務可能會被強制重啟",
       "datasource": {
@@ -989,65 +1295,188 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 38,
+        "y": 41,
         "w": 12,
         "h": 10
       },
       "targets": [
         {
           "refId": "A",
-          "expr": "topk(10,100*sum by(namespace,container)(container_memory_working_set_bytes{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\"})/sum by(namespace,container)(kube_pod_container_resource_limits{resource=\"memory\"}*on(namespace,pod)group_left()(kube_pod_status_phase{phase=\"Running\"}==1)))",
-          "legendFormat": "{{container}}",
+          "expr": "sum by(namespace,container)(container_memory_working_set_bytes{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\"}) and on(namespace,container) sum by(namespace,container)(kube_pod_container_resource_limits{resource=\"memory\"}*on(namespace,pod)group_left()(kube_pod_status_phase{phase=\"Running\"}==1))",
+          "legendFormat": "",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
           "instant": true,
-          "range": false
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by(namespace,container)(kube_pod_container_resource_limits{resource=\"memory\"}*on(namespace,pod)group_left()(kube_pod_status_phase{phase=\"Running\"}==1)) and on(namespace,container) sum by(namespace,container)(container_memory_working_set_bytes{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\"})",
+          "legendFormat": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "expr": "100*sum by(namespace,container)(container_memory_working_set_bytes{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\"})/sum by(namespace,container)(kube_pod_container_resource_limits{resource=\"memory\"}*on(namespace,pod)group_left()(kube_pod_status_phase{phase=\"Running\"}==1))",
+          "legendFormat": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "format": "table"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
+          "unit": "bytes",
+          "decimals": 1,
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "text",
                 "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "使用率"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
               },
               {
-                "color": "yellow",
-                "value": 80
+                "id": "decimals",
+                "value": 0
               },
               {
-                "color": "red",
-                "value": 92
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 80
+                    },
+                    {
+                      "color": "red",
+                      "value": 92
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
               }
             ]
           },
-          "min": 0,
-          "max": 100,
-          "decimals": 0
-        },
-        "overrides": []
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^(已用|上限)$/"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "專案"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          }
+        ]
       },
       "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
         },
-        "displayMode": "gradient",
-        "orientation": "horizontal",
-        "showUnfilled": true
-      }
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "namespace": 0,
+              "container": 1,
+              "Value #A": 2,
+              "Value #B": 3,
+              "Value #C": 4
+            },
+            "renameByName": {
+              "container": "服務",
+              "Value #A": "已用",
+              "Value #B": "上限",
+              "Value #C": "使用率",
+              "namespace": "專案"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "使用率",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "id": 24,
-      "type": "bargauge",
+      "type": "table",
       "title": "資料庫儲存空間使用率",
       "description": "本機磁碟沒有個別上限，因此顯示的是整顆系統碟的使用率",
       "datasource": {
@@ -1056,61 +1485,184 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 38,
+        "y": 41,
         "w": 12,
         "h": 10
       },
       "targets": [
         {
           "refId": "A",
-          "expr": "100*max by(namespace,persistentvolumeclaim)(kubelet_volume_stats_used_bytes{job=\"kubelet\",persistentvolumeclaim=~\"data-.*\"}/kubelet_volume_stats_capacity_bytes{job=\"kubelet\",persistentvolumeclaim=~\"data-.*\"})",
-          "legendFormat": "{{persistentvolumeclaim}}",
+          "expr": "max by(namespace,persistentvolumeclaim)(kubelet_volume_stats_capacity_bytes{job=\"kubelet\",persistentvolumeclaim=~\"data-.*\"}-kubelet_volume_stats_available_bytes{job=\"kubelet\",persistentvolumeclaim=~\"data-.*\"}) and on(namespace,persistentvolumeclaim) max by(namespace,persistentvolumeclaim)(kubelet_volume_stats_capacity_bytes{job=\"kubelet\",persistentvolumeclaim=~\"data-.*\"})",
+          "legendFormat": "",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
           "instant": true,
-          "range": false
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "expr": "max by(namespace,persistentvolumeclaim)(kubelet_volume_stats_capacity_bytes{job=\"kubelet\",persistentvolumeclaim=~\"data-.*\"}) and on(namespace,persistentvolumeclaim) max by(namespace,persistentvolumeclaim)(kubelet_volume_stats_capacity_bytes{job=\"kubelet\",persistentvolumeclaim=~\"data-.*\"}-kubelet_volume_stats_available_bytes{job=\"kubelet\",persistentvolumeclaim=~\"data-.*\"})",
+          "legendFormat": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "expr": "100*max by(namespace,persistentvolumeclaim)(kubelet_volume_stats_capacity_bytes{job=\"kubelet\",persistentvolumeclaim=~\"data-.*\"}-kubelet_volume_stats_available_bytes{job=\"kubelet\",persistentvolumeclaim=~\"data-.*\"})/max by(namespace,persistentvolumeclaim)(kubelet_volume_stats_capacity_bytes{job=\"kubelet\",persistentvolumeclaim=~\"data-.*\"})",
+          "legendFormat": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "format": "table"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
+          "unit": "bytes",
+          "decimals": 1,
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "text",
                 "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "使用率"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
               },
               {
-                "color": "yellow",
-                "value": 70
+                "id": "decimals",
+                "value": 0
               },
               {
-                "color": "red",
-                "value": 85
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 70
+                    },
+                    {
+                      "color": "red",
+                      "value": 85
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
               }
             ]
           },
-          "min": 0,
-          "max": 100,
-          "decimals": 0
-        },
-        "overrides": []
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^(已用|總共)$/"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "專案"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          }
+        ]
       },
       "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
         },
-        "displayMode": "gradient",
-        "orientation": "horizontal",
-        "showUnfilled": true
-      }
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "namespace": 0,
+              "persistentvolumeclaim": 1,
+              "Value #A": 2,
+              "Value #B": 3,
+              "Value #C": 4
+            },
+            "renameByName": {
+              "persistentvolumeclaim": "資料庫",
+              "Value #A": "已用",
+              "Value #B": "總共",
+              "Value #C": "使用率",
+              "namespace": "專案"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "使用率",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "id": 21,
@@ -1119,7 +1671,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 48,
+        "y": 51,
         "w": 24,
         "h": 1
       },
@@ -1136,7 +1688,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 49,
+        "y": 52,
         "w": 12,
         "h": 4
       },
@@ -1201,7 +1753,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 49,
+        "y": 52,
         "w": 12,
         "h": 4
       },

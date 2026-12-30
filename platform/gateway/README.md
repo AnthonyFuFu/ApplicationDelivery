@@ -47,7 +47,7 @@ Kubernetes Ingress
 | `chinese-artwork.<DOMAIN>` | `chinese-artwork/chinese-artwork-backend:80` → 8080 | 公開 |
 | `holiday-dessert.<DOMAIN>` | `holiday-dessert/holiday-dessert-backend:80` → 8080 | 公開 |
 | `stock.<DOMAIN>` | `stock-observation/stock-observation:80` → 8080 | 公開；`/` 導向 `/api/index.html` |
-| `transit.<DOMAIN>` | `transit-verse/transit-verse:80` → 3000 | 公開 |
+| `transit.<DOMAIN>` | `transit-verse/transit-verse:80` → 3000 | 目前不部署 |
 | `fabpulse.<DOMAIN>` | `fabpulse/frontend:8080` | 公開查看；處理警報只限 `LAN_CIDR` |
 | `harbor.<DOMAIN>` | Harbor | 只限 `LAN_CIDR` |
 

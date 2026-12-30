@@ -152,7 +152,7 @@ Repository：https://github.com/AnthonyFuFu/TransitVerse（master）
 
 預期部署：
 
-- 已確認使用伺服器端 Route Handler（`/api/transit` 以 TDX 金鑰取得即時資料），部署至 Kubernetes。
+- 已確認使用伺服器端 Route Handler（`/api/transit` 以 TDX 金鑰取得即時資料），需要部署至 Kubernetes 才有即時資料；目前使用者決定不部署，設定檔保留。
 - TDX 金鑰只能放在 Kubernetes Secret，不得放入前端或 `NEXT_PUBLIC_*` 環境變數。
 - 除非移除伺服器端功能，否則不要改部署到 GitHub Pages。
 - 不要只根據「前端」或「Next.js」名稱推斷它一定是靜態網站。

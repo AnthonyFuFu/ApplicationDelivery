@@ -12,4 +12,4 @@ resources:
   - platform-storage.yaml
   - platform-vault.yaml
   - stock-observation.yaml
-  - transit-verse.yaml
+  # transit-verse.yaml 目前不部署；要恢復時加回這一行

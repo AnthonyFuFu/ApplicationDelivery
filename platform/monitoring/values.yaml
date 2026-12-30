@@ -12,8 +12,13 @@ grafana:
   ingress:
     enabled: false
 
-  # 登入後打開的第一個畫面（dashboards/home-overview.json）
+  # 內建圖表預設用 UTC，改成台灣時間
+  defaultDashboardsTimezone: Asia/Taipei
+
   grafana.ini:
+    date_formats:
+      default_timezone: Asia/Taipei
+    # 登入後打開的第一個畫面（dashboards/home-overview.json）
     dashboards:
       default_home_dashboard_path: /tmp/dashboards/home-overview.json
 
@@ -33,7 +38,7 @@ grafana:
       memory: 128Mi
     limits:
       cpu: 500m
-      memory: 512Mi
+      memory: 1Gi
 
 alertmanager:
   enabled: false
@@ -58,7 +63,7 @@ prometheus:
         memory: 384Mi
       limits:
         cpu: 500m
-        memory: 768Mi
+        memory: 1536Mi
 
 prometheusOperator:
   resources:

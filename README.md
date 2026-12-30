@@ -78,14 +78,14 @@ kubectl apply -f bootstrap/root-application.yaml    # 之後一切由 Argo CD �
 | Holiday Dessert 前端 | [holiday-dessert](https://github.com/AnthonyFuFu/holiday-dessert) | Vue 3，前後端分離 | GitHub Pages（尚未設定部署） | 不在本 Repository |
 | Holiday Dessert 後端 | [HolidayDessert](https://github.com/AnthonyFuFu/HolidayDessert) | Java 17 / Spring Boot 4，提供 API 與後台管理頁面，MySQL、Redis | Kubernetes | [`applications/holiday-dessert/backend`](applications/holiday-dessert/backend) |
 | Stock Observation | [StockObservation](https://github.com/AnthonyFuFu/StockObservation) | Java 21 / Spring WebFlux，前後端不分離，PostgreSQL | Kubernetes | [`applications/stock-observation/application`](applications/stock-observation/application) |
-| TransitVerse | [TransitVerse](https://github.com/AnthonyFuFu/TransitVerse) | Next.js 16，使用伺服器端 API（`/api/transit`） | Kubernetes | [`applications/transit-verse/application`](applications/transit-verse/application) |
+| TransitVerse | [TransitVerse](https://github.com/AnthonyFuFu/TransitVerse) | Next.js 16，使用伺服器端 API（`/api/transit`） | 目前不部署到伺服器；GitHub Pages 有模擬資料版 | [`applications/transit-verse/application`](applications/transit-verse/application) |
 | FabPulse 前端 | [fab-pulse](https://github.com/AnthonyFuFu/fab-pulse) | React 19，前後端分離 | Kubernetes | [`applications/fabpulse`](applications/fabpulse) |
 | FabPulse 後端 | [FabPulse](https://github.com/AnthonyFuFu/FabPulse) | Java 21 / Spring Boot 4，PostgreSQL、MQTT | Kubernetes | [`applications/fabpulse`](applications/fabpulse) |
 | FabPulse 設備模擬器 | [FabPulseSimulator](https://github.com/AnthonyFuFu/FabPulseSimulator) | Java 21 / Spring Boot 4，透過 MQTT 送出模擬事件 | Kubernetes | [`applications/fabpulse`](applications/fabpulse) |
 
 所有 Repository 的預設分支皆為 `master`，本 Repository 也是：[AnthonyFuFu/ApplicationDelivery](https://github.com/AnthonyFuFu/ApplicationDelivery)。
 
-TransitVerse 的 `/api/transit` 會在伺服器端使用 TDX 金鑰取得即時列車資料，無法靜態匯出，因此確定部署在 Kubernetes。
+TransitVerse 的 `/api/transit` 會在伺服器端使用 TDX 金鑰取得即時列車資料，無法靜態匯出，需要即時資料時只能部署在 Kubernetes。目前沒有部署，設定檔保留；要恢復時，把 `transit-verse.yaml` 加回 `clusters/production/applications/kustomization.yaml`，再執行 `./scripts/create-secrets.sh`。
 
 ### Image 與 Kubernetes 對照
 
@@ -94,7 +94,7 @@ TransitVerse 的 `/api/transit` 會在伺服器端使用 TDX 金鑰取得即時�
 | chinese-artwork | `chinese-artwork.<DOMAIN>` | `chinese-artwork/chinese-artwork-backend` | 8080 | SQL Server 2022 Express `mssql:1433` | `chinese-artwork/data`：圖片、Data Protection 金鑰 | `chinese-artwork-db` |
 | holiday-dessert | `holiday-dessert.<DOMAIN>` | `holiday-dessert/holiday-dessert-backend` | 8080 | MySQL 8.4 `mysql:3306`、Redis 7.4 `redis:6379` | `holiday-dessert/upload`：商品圖片 | `holiday-dessert-db`、`holiday-dessert-secrets` |
 | stock-observation | `stock.<DOMAIN>`（`/` 導向 `/api/index.html`） | `stock-observation/stock-observation` | 8080 | PostgreSQL 17 `postgres:5432` | `stock-observation/videos`：影片 | `stock-observation-db`、`stock-observation-secrets` |
-| transit-verse | `transit.<DOMAIN>` | `transit-verse/transit-verse` | 3000 | — | — | `transit-verse-secrets` |
+| transit-verse（目前不部署） | `transit.<DOMAIN>` | `transit-verse/transit-verse` | 3000 | — | — | `transit-verse-secrets` |
 | fabpulse | `fabpulse.<DOMAIN>` | `fabpulse/fabpulse-{backend,frontend,simulator}` | 8080 | PostgreSQL 18 `postgres:5432`、Mosquitto 2.1 `mosquitto:1883` | — | `fabpulse-secrets` |
 | Harbor（只限區網） | `harbor.<DOMAIN>` | — | — | Harbor 內建 | — | `harbor-admin`、`harbor-secret-key` |
 
@@ -124,7 +124,7 @@ www.example.com                    → GitHub Pages 前端
 chinese-artwork.example.com        → Chinese Artwork .NET API
 holiday-dessert.example.com        → Holiday Dessert Spring Boot API
 stock.example.com                  → Stock Observation
-transit.example.com                → TransitVerse
+transit.example.com                → TransitVerse（目前不部署）
 ```
 
 使用者存取家中伺服器的流量預期如下：
@@ -391,6 +391,6 @@ ApplicationDelivery/
 - HTTPS：cert-manager + Let's Encrypt（HTTP-01）。
 - NAS：NFS 靜態 PersistentVolume；資料庫放本機磁碟並每日備份到 NAS。
 - 資料庫：各應用程式在自己的 Namespace 執行專用資料庫。
-- TransitVerse：需要 Next.js Server，部署在 Kubernetes。
+- TransitVerse：需要 Next.js Server；目前不部署到伺服器。
 - 設定工具：應用程式使用 Kustomize；平台元件使用 Argo CD 引用 Helm Chart。
 - 版本：K3s v1.37.4+k3s1、Argo CD v3.6.7、cert-manager v1.21.3、Harbor Chart 1.20.0、kube-prometheus-stack 96.9.2。

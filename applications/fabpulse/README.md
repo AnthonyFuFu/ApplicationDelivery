@@ -1,26 +1,28 @@
 # FabPulse 部署設定
 
-模擬智慧工廠的設備監控平台，原始碼分成兩個專案：
+模擬智慧工廠的設備監控平台，原始碼分成三個專案：
 
-- 後端與設備模擬器：[FabPulse](https://github.com/AnthonyFuFu/FabPulse)
+- 後端：[FabPulse](https://github.com/AnthonyFuFu/FabPulse)
+- 設備模擬器：[FabPulseSimulator](https://github.com/AnthonyFuFu/FabPulseSimulator)
 - 前端：[fab-pulse](https://github.com/AnthonyFuFu/fab-pulse)
 
 目前只有本機開發環境 `local/`，Argo CD 不會部署這個資料夾。Kubernetes 設定在 Milestone 6 加入。
 
 ## 本機啟動
 
-三個專案要放在同一個資料夾：
+四個專案要放在同一個資料夾：
 
 ```text
 projects/
 ├── ApplicationDelivery/
 ├── FabPulse/
+├── FabPulseSimulator/
 └── fab-pulse/
 ```
 
 以下指令在 `ApplicationDelivery` 執行。
 
-只啟動資料庫與 MQTT Broker，後端用 STS 執行時使用：
+只啟動資料庫與 MQTT Broker，後端與模擬器用 STS 執行時使用：
 
 ```bash
 docker compose -f applications/fabpulse/local/docker-compose.yml up -d
@@ -41,4 +43,4 @@ docker compose -f applications/fabpulse/local/docker-compose.yml --profile app u
 | PostgreSQL | `localhost:5433` |
 | MQTT Broker | `localhost:1883` |
 
-原始碼的資料夾名稱或位置不同時，用環境變數 `FABPULSE_BACKEND_DIR`、`FABPULSE_FRONTEND_DIR` 指定完整路徑。Linux 會區分大小寫。
+原始碼的資料夾名稱或位置不同時，用環境變數 `FABPULSE_BACKEND_DIR`、`FABPULSE_SIMULATOR_DIR`、`FABPULSE_FRONTEND_DIR` 指定完整路徑。Linux 會區分大小寫。

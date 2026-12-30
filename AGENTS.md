@@ -164,11 +164,13 @@ Repository：https://github.com/AnthonyFuFu/TransitVerse（master）
 前端 Repository：https://github.com/AnthonyFuFu/fab-pulse（master）
 前端技術：React 19 / TypeScript / Vite
 後端 Repository：https://github.com/AnthonyFuFu/FabPulse（master）
-後端技術：Java 21 / Spring Boot 4、PostgreSQL、MQTT（Mosquitto），simulator/ 為設備模擬器
+後端技術：Java 21 / Spring Boot 4、PostgreSQL、MQTT（Mosquitto）
+設備模擬器 Repository：https://github.com/AnthonyFuFu/FabPulseSimulator（master）
+設備模擬器技術：Java 21 / Spring Boot 4
 ```
 
 - 目前只有本機開發用的 `applications/fabpulse/local/`（Docker Compose），不由 Argo CD 部署。
-- Kubernetes 設定在 FabPulse 規格書的 Milestone 6 加入；前端與後端都使用容器。
+- Kubernetes 設定在 FabPulse 規格書的 Milestone 6 加入；前端、後端與模擬器都使用容器。
 - 後端使用固定的 MQTT client ID，同一時間只能執行一個 Pod，更新策略必須是 `Recreate`。
 
 ---

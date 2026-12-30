@@ -80,7 +80,8 @@ kubectl apply -f bootstrap/root-application.yaml    # 之後一切由 Argo CD �
 | Stock Observation | [StockObservation](https://github.com/AnthonyFuFu/StockObservation) | Java 21 / Spring WebFlux，前後端不分離，PostgreSQL | Kubernetes | [`applications/stock-observation/application`](applications/stock-observation/application) |
 | TransitVerse | [TransitVerse](https://github.com/AnthonyFuFu/TransitVerse) | Next.js 16，使用伺服器端 API（`/api/transit`） | Kubernetes | [`applications/transit-verse/application`](applications/transit-verse/application) |
 | FabPulse 前端 | [fab-pulse](https://github.com/AnthonyFuFu/fab-pulse) | React 19，前後端分離 | 尚未部署，目前只有本機環境 | [`applications/fabpulse/local`](applications/fabpulse) |
-| FabPulse 後端 | [FabPulse](https://github.com/AnthonyFuFu/FabPulse) | Java 21 / Spring Boot 4 與設備模擬器，PostgreSQL、MQTT | 尚未部署，目前只有本機環境 | [`applications/fabpulse/local`](applications/fabpulse) |
+| FabPulse 後端 | [FabPulse](https://github.com/AnthonyFuFu/FabPulse) | Java 21 / Spring Boot 4，PostgreSQL、MQTT | 尚未部署，目前只有本機環境 | [`applications/fabpulse/local`](applications/fabpulse) |
+| FabPulse 設備模擬器 | [FabPulseSimulator](https://github.com/AnthonyFuFu/FabPulseSimulator) | Java 21 / Spring Boot 4，透過 MQTT 送出模擬事件 | 尚未部署，目前只有本機環境 | [`applications/fabpulse/local`](applications/fabpulse) |
 
 所有 Repository 的預設分支皆為 `master`，本 Repository 也是：[AnthonyFuFu/ApplicationDelivery](https://github.com/AnthonyFuFu/ApplicationDelivery)。
 

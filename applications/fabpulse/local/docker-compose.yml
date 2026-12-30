@@ -1,6 +1,6 @@
 # FabPulse 本機開發環境，帳號密碼只供本機使用；不由 Argo CD 部署。
-# 預設三個專案放在同一個資料夾：ApplicationDelivery、FabPulse、fab-pulse。
-# 資料夾名稱或位置不同時，用環境變數 FABPULSE_BACKEND_DIR、FABPULSE_FRONTEND_DIR 指定。
+# 預設四個專案放在同一個資料夾：ApplicationDelivery、FabPulse、FabPulseSimulator、fab-pulse。
+# 資料夾名稱或位置不同時，用環境變數 FABPULSE_BACKEND_DIR、FABPULSE_SIMULATOR_DIR、FABPULSE_FRONTEND_DIR 指定。
 name: fabpulse
 
 services:
@@ -57,7 +57,7 @@ services:
 
   simulator:
     profiles: [app]
-    build: ${FABPULSE_BACKEND_DIR:-../../../../FabPulse}/simulator
+    build: ${FABPULSE_SIMULATOR_DIR:-../../../../FabPulseSimulator}
     environment:
       MQTT_HOST: mosquitto
       SIMULATOR_SCENARIO: ${SIMULATOR_SCENARIO:-normal-operation}

@@ -22,6 +22,8 @@ spec:
         app.kubernetes.io/name: simulator
         app.kubernetes.io/part-of: fabpulse
     spec:
+      # Kubernetes 會依 Service 名稱自動加上 SIMULATOR_PORT=tcp://...，會蓋掉程式的埠號設定
+      enableServiceLinks: false
       terminationGracePeriodSeconds: 45
       # 不需要呼叫 Kubernetes API，不掛載 ServiceAccount Token
       automountServiceAccountToken: false

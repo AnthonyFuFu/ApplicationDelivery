@@ -9,4 +9,4 @@ resources:
 images:
   - name: simulator
     newName: harbor.anthonyfu.duckdns.org/fabpulse/fabpulse-simulator
-    newTag: "1.0.4"
+    newTag: "1.0.5"

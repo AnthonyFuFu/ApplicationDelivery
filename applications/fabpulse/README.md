@@ -22,7 +22,7 @@ projects/
 
 以下指令在 `ApplicationDelivery` 執行。
 
-只啟動資料庫與 MQTT Broker，後端與模擬器用 STS 執行時使用：
+只啟動資料庫與 MQTT Broker，後端與模擬器用 STS 執行時使用；後端的環境要選 `docker`：
 
 ```bash
 docker compose -f applications/fabpulse/local/docker-compose.yml up -d

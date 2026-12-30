@@ -39,6 +39,7 @@ services:
     profiles: [app]
     build: ${FABPULSE_BACKEND_DIR:-../../../../FabPulse}
     environment:
+      SPRING_PROFILES_ACTIVE: prod
       DB_URL: jdbc:postgresql://postgres:5432/fabpulse
       DB_USERNAME: fabpulse
       DB_PASSWORD: ${DB_PASSWORD:-fabpulse}

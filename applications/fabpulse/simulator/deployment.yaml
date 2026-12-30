@@ -46,6 +46,8 @@ spec:
               value: Asia/Taipei
             - name: MQTT_HOST
               value: mosquitto
+            - name: BACKEND_URL
+              value: http://backend:8080
             - name: MQTT_USERNAME
               valueFrom:
                 secretKeyRef:

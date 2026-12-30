@@ -655,6 +655,15 @@
           },
           "expr": "sum(increase(fabpulse_alarms_raised_total{application=\"fabpulse\",type=\"PROCESS_OUT_OF_CONTROL\"}[$__interval]))",
           "legendFormat": "製程超出管制界限"
+        },
+        {
+          "refId": "F",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(fabpulse_alarms_raised_total{application=\"fabpulse\",type=\"PROCESS_OVERTIME\"}[$__interval]))",
+          "legendFormat": "加工超時"
         }
       ],
       "fieldConfig": {

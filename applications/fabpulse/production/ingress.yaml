@@ -1,0 +1,27 @@
+# 對外網址：https://fabpulse.anthonyfu.duckdns.org
+# 若要重新測試憑證流程，可暫時改回 letsencrypt-staging（沒有嚴格的申請次數限制）。
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: fabpulse
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-production
+    # 格式：<namespace>-<middleware 名稱>@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: fabpulse-redirect-https@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - fabpulse.anthonyfu.duckdns.org
+      secretName: fabpulse-tls
+  rules:
+    - host: fabpulse.anthonyfu.duckdns.org
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 8080

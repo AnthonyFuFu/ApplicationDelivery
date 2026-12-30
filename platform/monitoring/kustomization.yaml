@@ -15,3 +15,10 @@ configMapGenerator:
       disableNameSuffixHash: true
       labels:
         grafana_dashboard: "1"
+  - name: dashboard-fabpulse
+    files:
+      - dashboards/fabpulse.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"

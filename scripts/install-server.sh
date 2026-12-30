@@ -57,7 +57,7 @@ if mount -t nfs -o nfsvers=4.1,ro,soft,timeo=50 "${NAS_SERVER}:${NAS_EXPORT_ROOT
   echo "    NAS 可掛載，目前內容："
   ls -la "$mnt" | sed 's/^/    /'
   for d in holiday-dessert/upload chinese-artwork/data stock-observation/videos \
-           backups/holiday-dessert backups/chinese-artwork backups/stock-observation; do
+           backups/holiday-dessert backups/chinese-artwork backups/stock-observation backups/fabpulse; do
     [[ -d "$mnt/$d" ]] || echo "    ⚠ 缺少資料夾 ${d}（見 docs/nas.md）"
   done
   umount "$mnt"

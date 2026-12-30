@@ -29,3 +29,19 @@ spec:
     - port: http-metrics
       # 保留憑證自己的 name、namespace 標籤
       honorLabels: true
+---
+# FabPulse 後端：設備狀態、警報、事件處理與 HTTP
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: fabpulse-backend
+spec:
+  namespaceSelector:
+    matchNames:
+      - fabpulse
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: backend
+  podMetricsEndpoints:
+    - port: http
+      path: /actuator/prometheus

@@ -79,9 +79,9 @@ kubectl apply -f bootstrap/root-application.yaml    # 之後一切由 Argo CD �
 | Holiday Dessert 後端 | [HolidayDessert](https://github.com/AnthonyFuFu/HolidayDessert) | Java 17 / Spring Boot 4，提供 API 與後台管理頁面，MySQL、Redis | Kubernetes | [`applications/holiday-dessert/backend`](applications/holiday-dessert/backend) |
 | Stock Observation | [StockObservation](https://github.com/AnthonyFuFu/StockObservation) | Java 21 / Spring WebFlux，前後端不分離，PostgreSQL | Kubernetes | [`applications/stock-observation/application`](applications/stock-observation/application) |
 | TransitVerse | [TransitVerse](https://github.com/AnthonyFuFu/TransitVerse) | Next.js 16，使用伺服器端 API（`/api/transit`） | Kubernetes | [`applications/transit-verse/application`](applications/transit-verse/application) |
-| FabPulse 前端 | [fab-pulse](https://github.com/AnthonyFuFu/fab-pulse) | React 19，前後端分離 | 尚未部署，目前只有本機環境 | [`applications/fabpulse/local`](applications/fabpulse) |
-| FabPulse 後端 | [FabPulse](https://github.com/AnthonyFuFu/FabPulse) | Java 21 / Spring Boot 4，PostgreSQL、MQTT | 尚未部署，目前只有本機環境 | [`applications/fabpulse/local`](applications/fabpulse) |
-| FabPulse 設備模擬器 | [FabPulseSimulator](https://github.com/AnthonyFuFu/FabPulseSimulator) | Java 21 / Spring Boot 4，透過 MQTT 送出模擬事件 | 尚未部署，目前只有本機環境 | [`applications/fabpulse/local`](applications/fabpulse) |
+| FabPulse 前端 | [fab-pulse](https://github.com/AnthonyFuFu/fab-pulse) | React 19，前後端分離 | Kubernetes | [`applications/fabpulse`](applications/fabpulse) |
+| FabPulse 後端 | [FabPulse](https://github.com/AnthonyFuFu/FabPulse) | Java 21 / Spring Boot 4，PostgreSQL、MQTT | Kubernetes | [`applications/fabpulse`](applications/fabpulse) |
+| FabPulse 設備模擬器 | [FabPulseSimulator](https://github.com/AnthonyFuFu/FabPulseSimulator) | Java 21 / Spring Boot 4，透過 MQTT 送出模擬事件 | Kubernetes | [`applications/fabpulse`](applications/fabpulse) |
 
 所有 Repository 的預設分支皆為 `master`，本 Repository 也是：[AnthonyFuFu/ApplicationDelivery](https://github.com/AnthonyFuFu/ApplicationDelivery)。
 
@@ -95,9 +95,10 @@ TransitVerse 的 `/api/transit` 會在伺服器端使用 TDX 金鑰取得即時�
 | holiday-dessert | `holiday-dessert.<DOMAIN>` | `holiday-dessert/holiday-dessert-backend` | 8080 | MySQL 8.4 `mysql:3306`、Redis 7.4 `redis:6379` | `holiday-dessert/upload`：商品圖片 | `holiday-dessert-db`、`holiday-dessert-secrets` |
 | stock-observation | `stock.<DOMAIN>`（`/` 導向 `/api/index.html`） | `stock-observation/stock-observation` | 8080 | PostgreSQL 17 `postgres:5432` | `stock-observation/videos`：影片 | `stock-observation-db`、`stock-observation-secrets` |
 | transit-verse | `transit.<DOMAIN>` | `transit-verse/transit-verse` | 3000 | — | — | `transit-verse-secrets` |
+| fabpulse | `fabpulse.<DOMAIN>` | `fabpulse/fabpulse-{backend,frontend,simulator}` | 8080 | PostgreSQL 18 `postgres:5432`、Mosquitto 2.1 `mosquitto:1883` | — | `fabpulse-secrets` |
 | Harbor（只限區網） | `harbor.<DOMAIN>` | — | — | Harbor 內建 | — | `harbor-admin`、`harbor-secret-key` |
 
-每個應用程式使用獨立的 Namespace（與應用程式同名）。三個資料庫每天備份到 NAS 的 `backups/<應用程式>/`，保留 14 天。
+每個應用程式使用獨立的 Namespace（與應用程式同名）。四個資料庫每天備份到 NAS 的 `backups/<應用程式>/`，保留 14 天。
 
 以上是目前的部署規劃。若專案架構或部署方式改變，請同步更新本文件及相關部署設定。
 
@@ -258,6 +259,9 @@ ApplicationDelivery/
 │   ├── transit-verse/
 │   │   └── application/{base,production}/
 │   └── fabpulse/
+│       ├── {backend,frontend,simulator,mqtt}/
+│       ├── database/           # PostgreSQL + 每日備份到 NAS
+│       ├── production/         # 上面全部元件，加上網址與網路限制
 │       └── local/              # 本機 Docker Compose，不由 Argo CD 部署
 ├── templates/github-actions/
 │   └── harbor-release.yml      # 給應用程式 Repository 使用的發布範本

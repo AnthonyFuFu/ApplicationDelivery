@@ -5,6 +5,7 @@
 # 用法：
 #   ./scripts/release.sh <app> [version] [--commit]
 #     app：chinese-artwork | holiday-dessert | stock-observation | transit-verse
+#          | fabpulse-backend | fabpulse-frontend | fabpulse-simulator
 #     version：應用程式 Repository 的版本 Git tag（由該 Repository 的 CI 建立，例如 1.0.5、prd.1.0.2），
 #              預設為最新的 1.0.N；Image tag 與 newTag 都使用這個版本，不接受分支或 commit SHA
 #     --commit：自動 git commit 並 push 本 Repository（Argo CD 隨後同步）
@@ -46,8 +47,20 @@ case "$app" in
     repo=https://github.com/AnthonyFuFu/TransitVerse.git
     image=transit-verse/transit-verse
     overlay=applications/transit-verse/application/production ;;
+  fabpulse-backend)
+    repo=https://github.com/AnthonyFuFu/FabPulse.git
+    image=fabpulse/fabpulse-backend
+    overlay=applications/fabpulse/backend ;;
+  fabpulse-frontend)
+    repo=https://github.com/AnthonyFuFu/fab-pulse.git
+    image=fabpulse/fabpulse-frontend
+    overlay=applications/fabpulse/frontend ;;
+  fabpulse-simulator)
+    repo=https://github.com/AnthonyFuFu/FabPulseSimulator.git
+    image=fabpulse/fabpulse-simulator
+    overlay=applications/fabpulse/simulator ;;
   *)
-    sed -n '2,13p' "$0"
+    sed -n '2,14p' "$0"
     exit 1 ;;
 esac
 
@@ -98,7 +111,7 @@ else
 fi
 
 echo "==> 更新 ${overlay}/kustomization.yaml 的 newTag → ${version}"
-# 每個 production kustomization 只有一個 images 項目
+# 每個應用程式的 kustomization 只有一個 images 項目
 TAG="$version" perl -pi -e 's/^(\s*newTag:\s*).*/$1"$ENV{TAG}"/' "${overlay}/kustomization.yaml"
 git --no-pager diff -- "${overlay}/kustomization.yaml"
 

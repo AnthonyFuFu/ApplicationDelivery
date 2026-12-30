@@ -1,0 +1,19 @@
+# FabPulse 的全部元件，Argo CD 同步這個目錄。
+# 目前只有正式環境，所以各元件不再分 base 與 production；各自的 Image 版本寫在自己的 kustomization.yaml。
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: fabpulse
+
+resources:
+  - namespace.yaml
+  - ../database
+  - ../mqtt
+  - ../backend
+  - ../simulator
+  - ../frontend
+  - middleware.yaml
+  - ingress.yaml
+  - alarm-lan-only.yaml
+  - network-policy.yaml
+  # secret.example.yaml 只是範例，刻意不列在這裡

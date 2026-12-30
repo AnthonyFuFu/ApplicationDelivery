@@ -87,9 +87,10 @@ vi secrets/*.env                 # 把 REPLACE_ME 換成真實值；registry.env
 | `stock-observation.env` | `stock-observation/stock-observation-secrets`（Finnhub） |
 | `chinese-artwork.env` | `chinese-artwork/chinese-artwork-secrets`（前台註冊的 Google 與寄信設定，可不建立） |
 | `transit-verse.env` | `transit-verse/transit-verse-secrets`（TDX，可留空） |
+| `fabpulse.env` | `fabpulse/fabpulse-secrets`（PostgreSQL、MQTT 帳密） |
 | `harbor.env` | `harbor/harbor-admin`、`harbor/harbor-secret-key` |
 | `grafana.env` | `monitoring/grafana-admin` |
-| `registry.env` | 四個應用程式 Namespace 的 `harbor-registry`（第 5 步再填） |
+| `registry.env` | 五個應用程式 Namespace 的 `harbor-registry`（第 5 步再填） |
 
 `secrets/*.env` 已被 `.gitignore` 排除，請另外妥善保存（例如密碼管理器）。資料庫第一次啟動後，修改 `*-db.env` 不會改到資料庫內的密碼。
 
@@ -134,8 +135,8 @@ kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.pas
 
 1. 確認憑證：`kubectl -n harbor get certificate`（READY = True）
 2. 瀏覽 `https://harbor.<DOMAIN>`，以 `admin` 與 `HARBOR_ADMIN_PASSWORD` 登入
-3. 建立四個 Project（Private）：`chinese-artwork`、`holiday-dessert`、`stock-observation`、`transit-verse`
-4. 建立兩個 Robot Account（系統層級，涵蓋上述四個 Project）：
+3. 建立五個 Project（Private）：`chinese-artwork`、`holiday-dessert`、`stock-observation`、`transit-verse`、`fabpulse`
+4. 建立兩個 Robot Account（系統層級，涵蓋上述五個 Project）：
    - **pull**：只有 Pull 權限 → 填入 `secrets/registry.env`，再執行 `./scripts/create-secrets.sh`
    - **push**：Push + Pull 權限 → 在部署電腦執行 `docker login harbor.<DOMAIN>`
 
@@ -154,6 +155,9 @@ kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.pas
 ./scripts/release.sh holiday-dessert   --commit
 ./scripts/release.sh stock-observation --commit
 ./scripts/release.sh transit-verse     --commit
+./scripts/release.sh fabpulse-backend   --commit
+./scripts/release.sh fabpulse-frontend  --commit
+./scripts/release.sh fabpulse-simulator --commit
 ```
 
 每次會從 GitHub 取得最新版本 tag（`1.0.N`，由各應用程式 Repository 的 CI 建立）的原始碼、建置 Image、推送到 Harbor（Tag 為該版本）、更新 `production/kustomization.yaml` 並 push。Argo CD 約 3 分鐘內同步。

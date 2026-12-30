@@ -30,7 +30,7 @@
 ## 指令
 
 - 檢查設定，每次修改後必跑，CI 也會跑：`./scripts/validate.sh`，需要 `kustomize` 與 `kubeconform`
-- 發布一個應用程式：`./scripts/release.sh <app> 1.0.N`，建置並推送 Image、更新 `newTag`；`<app>` 是 `chinese-artwork`、`holiday-dessert`、`stock-observation` 或 `transit-verse`
+- 發布一個應用程式：`./scripts/release.sh <app> 1.0.N`，建置並推送 Image、更新 `newTag`；`<app>` 是 `chinese-artwork`、`holiday-dessert`、`stock-observation`、`transit-verse`、`fabpulse-backend`、`fabpulse-frontend` 或 `fabpulse-simulator`
 - 修改網域、NAS 或區網設定：改 `config/settings.env`，再執行 `./scripts/configure.sh`；不要手動逐檔替換
 - 建立或更新 Secret：`./scripts/create-secrets.sh`；同步到 Vault，或重開機後解鎖：`./scripts/vault-sync.sh`
 

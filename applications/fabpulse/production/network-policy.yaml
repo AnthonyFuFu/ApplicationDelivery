@@ -1,0 +1,19 @@
+# 資料庫、MQTT Broker 與模擬器只接受同一個 Namespace 的連線，其他專案的 Pod 連不進來
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: internal-only
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values:
+          - postgres
+          - mosquitto
+          - simulator
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector: {}

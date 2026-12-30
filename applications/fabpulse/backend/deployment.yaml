@@ -1,0 +1,116 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  labels:
+    app.kubernetes.io/name: backend
+    app.kubernetes.io/part-of: fabpulse
+spec:
+  replicas: 1
+  minReadySeconds: 3
+  revisionHistoryLimit: 5
+  progressDeadlineSeconds: 600
+  # 先確認新版可以使用才停止舊版，錯誤的版本不會影響正在使用的人。
+  # 新舊兩個會短暫輪流接收 MQTT 訊息，重複的由 eventId 去除。副本數不能超過 1，因為 MQTT 的 client ID 是固定的。
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: backend
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: backend
+        app.kubernetes.io/part-of: fabpulse
+    spec:
+      terminationGracePeriodSeconds: 45
+      # 不需要呼叫 Kubernetes API，不掛載 ServiceAccount Token
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      imagePullSecrets:
+        - name: harbor-registry
+      containers:
+        - name: backend
+          # 實際 Image 位置與版本由同目錄 kustomization.yaml 的 images 設定
+          image: backend
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: prod
+            - name: TZ
+              value: Asia/Taipei
+            - name: DB_URL
+              value: jdbc:postgresql://postgres:5432/fabpulse
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: fabpulse-secrets
+                  key: POSTGRES_USER
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: fabpulse-secrets
+                  key: POSTGRES_PASSWORD
+            - name: MQTT_HOST
+              value: mosquitto
+            - name: MQTT_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: fabpulse-secrets
+                  key: MQTT_USERNAME
+            - name: MQTT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: fabpulse-secrets
+                  key: MQTT_PASSWORD
+          resources:
+            requests:
+              cpu: 20m
+              memory: 384Mi
+            limits:
+              cpu: "1"
+              memory: 640Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          # liveness 不檢查資料庫與 MQTT，它們短暫中斷時不需要重新啟動後端
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+      volumes:
+        - name: tmp
+          emptyDir: {}

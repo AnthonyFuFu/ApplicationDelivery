@@ -15,6 +15,7 @@ targets=(
   platform/monitoring
   platform/vault
   applications/chinese-artwork/backend/production
+  applications/fabpulse/production
   applications/holiday-dessert/backend/production
   applications/stock-observation/application/production
   applications/transit-verse/application/production

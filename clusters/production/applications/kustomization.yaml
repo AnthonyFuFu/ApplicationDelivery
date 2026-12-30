@@ -3,6 +3,7 @@ kind: Kustomization
 
 resources:
   - chinese-artwork.yaml
+  - fabpulse.yaml
   - holiday-dessert.yaml
   - platform-cert-manager.yaml
   - platform-cert-manager-issuer.yaml

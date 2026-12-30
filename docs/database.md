@@ -5,6 +5,7 @@
 | holiday-dessert | MySQL 8.4 | `mysql-0` / `mysql:3306` | `holiday_dessert` | `holiday-dessert-db` | 03:00 → `backups/holiday-dessert/*.sql.gz` |
 | holiday-dessert | Redis 7.4 | `redis-0` / `redis:6379` | — | `holiday-dessert-db` | 不備份（快取、可重建） |
 | stock-observation | PostgreSQL 17 | `postgres-0` / `postgres:5432` | `stockdb` | `stock-observation-db` | 03:15 → `backups/stock-observation/*.dump` |
+| fabpulse | PostgreSQL 18 | `postgres-0` / `postgres:5432` | `fabpulse` | `fabpulse-secrets` | 03:45 → `backups/fabpulse/*.dump` |
 | chinese-artwork | SQL Server 2022 Express | `mssql-0` / `mssql:1433` | `chinese_artwork` | `chinese-artwork-db` | 03:30 → `backups/chinese-artwork/*.bak` |
 
 資料庫只在叢集內部提供服務，沒有 Ingress，也不對外開放連接埠。資料存放在部署電腦本機磁碟（local-path），備份保留 14 天。
@@ -37,6 +38,14 @@ kubectl -n stock-observation exec -i postgres-0 -- sh -c 'pg_restore -U "$POSTGR
   < stockdb.dump
 # 純 SQL 檔則用：
 kubectl -n stock-observation exec -i postgres-0 -- sh -c 'psql -U "$POSTGRES_USER" -d stockdb -v ON_ERROR_STOP=1' < stockdb.sql
+```
+
+### fabpulse（PostgreSQL）
+
+FabPulse Repository 的 `fabpulse.sql`，可以重複執行，已經有的資料會保留。沒有執行之前，後端會因為找不到資料表而反覆重新啟動。
+
+```bash
+kubectl -n fabpulse exec -i postgres-0 -- sh -c 'psql -U "$POSTGRES_USER" -d fabpulse -v ON_ERROR_STOP=1' < fabpulse.sql
 ```
 
 ### chinese-artwork（SQL Server）
@@ -73,6 +82,7 @@ kubectl -n chinese-artwork exec -i mssql-0 -- bash -c '/opt/mssql-tools18/bin/sq
 ```bash
 kubectl -n holiday-dessert   create job --from=cronjob/mysql-backup    mysql-backup-manual
 kubectl -n stock-observation create job --from=cronjob/postgres-backup postgres-backup-manual
+kubectl -n fabpulse          create job --from=cronjob/postgres-backup postgres-backup-manual
 kubectl -n chinese-artwork   create job --from=cronjob/mssql-backup    mssql-backup-manual
 kubectl -n <ns> logs job/<job-name> --all-containers
 ```

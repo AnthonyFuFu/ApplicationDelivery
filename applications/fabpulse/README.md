@@ -6,7 +6,33 @@
 - 設備模擬器：[FabPulseSimulator](https://github.com/AnthonyFuFu/FabPulseSimulator)
 - 前端：[fab-pulse](https://github.com/AnthonyFuFu/fab-pulse)
 
-目前只有本機開發環境 `local/`，Argo CD 不會部署這個資料夾。Kubernetes 設定在 Milestone 6 加入。
+| 資料夾 | 內容 |
+|---|---|
+| `backend/`、`frontend/`、`simulator/` | 三個應用程式，各自的 Image 版本寫在自己的 `kustomization.yaml` |
+| `database/` | PostgreSQL 與每日備份 |
+| `mqtt/` | Mosquitto，需要帳號密碼 |
+| `production/` | 網址、HTTPS、網路限制，並引用上面全部元件；Argo CD 同步這個資料夾 |
+| `local/` | 本機 Docker Compose，不由 Argo CD 部署 |
+
+## Kubernetes
+
+網址是 `https://fabpulse.<DOMAIN>`。還沒有登入功能，所以對外只開放查看，確認與解除警報只允許區域網路。資料庫、Broker 與模擬器只接受同一個 Namespace 的連線。
+
+發布新版本，三個應用程式各自發布：
+
+```bash
+./scripts/release.sh fabpulse-backend 1.0.N
+```
+
+資料表由 `fabpulse.sql` 建立，見 [docs/database.md](../../docs/database.md)。
+
+觸發模擬情境（停機、失聯等），另開一個終端機保持連線：
+
+```bash
+kubectl -n fabpulse port-forward deploy/simulator 8090:8090
+curl -X POST "http://localhost:8090/api/v1/scenarios/equipment-down?equipmentId=CMP-01"
+curl -X POST http://localhost:8090/api/v1/scenarios/normal-operation
+```
 
 ## 本機啟動
 
@@ -55,6 +81,6 @@ docker compose -f applications/fabpulse/local/docker-compose.yml --profile monit
 
 Prometheus 會同時找容器裡的後端與這台電腦上用 STS 執行的後端（8080），沒有使用的那一個顯示 DOWN 屬於正常。
 
-儀表板在 `monitoring/dashboards/fabpulse.json`。在 Grafana 畫面上的修改不會保存，要改就改這個檔案。
+儀表板在 [platform/monitoring/dashboards/fabpulse.json](../../platform/monitoring/dashboards/fabpulse.json)，本機與正式環境共用。在 Grafana 畫面上的修改不會保存，要改就改這個檔案。
 
 原始碼的資料夾名稱或位置不同時，用環境變數 `FABPULSE_BACKEND_DIR`、`FABPULSE_SIMULATOR_DIR`、`FABPULSE_FRONTEND_DIR` 指定完整路徑。Linux 會區分大小寫。

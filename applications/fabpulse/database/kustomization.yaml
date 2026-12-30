@@ -1,0 +1,8 @@
+# FabPulse 的資料庫：PostgreSQL 18，資料放在伺服器本機磁碟（local-path），每日備份到 NAS。
+# 資料表由 FabPulse Repository 的 fabpulse.sql 建立，第一次部署時手動執行，見 docs/database.md。
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - postgres.yaml
+  - backup.yaml

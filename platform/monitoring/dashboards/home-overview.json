@@ -45,7 +45,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "kube_deployment_status_replicas_available{namespace=~\"chinese-artwork|holiday-dessert|stock-observation|transit-verse\"}>bool 0",
+          "expr": "min by(namespace)(kube_deployment_status_replicas_available{namespace=~\"chinese-artwork|fabpulse|holiday-dessert|stock-observation|transit-verse\"}>bool 0)",
           "legendFormat": "{{namespace}}",
           "datasource": {
             "type": "prometheus",
@@ -120,8 +120,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "kube_statefulset_status_replicas_ready{namespace=~\"chinese-artwork|holiday-dessert|stock-observation|transit-verse\"}>bool 0",
-          "legendFormat": "{{statefulset}}",
+          "expr": "kube_statefulset_status_replicas_ready{namespace=~\"chinese-artwork|fabpulse|holiday-dessert|stock-observation|transit-verse\",statefulset!=\"mosquitto\"}>bool 0",
+          "legendFormat": "{{namespace}} {{statefulset}}",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -594,7 +594,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by(site)(label_replace(60*rate(traefik_service_requests_total{service=~\"(chinese-artwork|holiday-dessert|stock-observation|transit-verse)-.*\"}[5m]),\"site\",\"$1\",\"service\",\"(chinese-artwork|holiday-dessert|stock-observation|transit-verse)-.*\"))",
+          "expr": "sum by(site)(label_replace(60*rate(traefik_service_requests_total{service=~\"(chinese-artwork|fabpulse|holiday-dessert|stock-observation|transit-verse)-.*\"}[5m]),\"site\",\"$1\",\"service\",\"(chinese-artwork|fabpulse|holiday-dessert|stock-observation|transit-verse)-.*\"))",
           "legendFormat": "{{site}}",
           "datasource": {
             "type": "prometheus",
@@ -645,7 +645,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum by(site)(label_replace(60*rate(traefik_service_requests_total{service=~\"(chinese-artwork|holiday-dessert|stock-observation|transit-verse)-.*\",code=~\"5..\"}[5m]),\"site\",\"$1\",\"service\",\"(chinese-artwork|holiday-dessert|stock-observation|transit-verse)-.*\"))) or (0*sum by(site)(label_replace(60*rate(traefik_service_requests_total{service=~\"(chinese-artwork|holiday-dessert|stock-observation|transit-verse)-.*\"}[5m]),\"site\",\"$1\",\"service\",\"(chinese-artwork|holiday-dessert|stock-observation|transit-verse)-.*\")))",
+          "expr": "(sum by(site)(label_replace(60*rate(traefik_service_requests_total{service=~\"(chinese-artwork|fabpulse|holiday-dessert|stock-observation|transit-verse)-.*\",code=~\"5..\"}[5m]),\"site\",\"$1\",\"service\",\"(chinese-artwork|fabpulse|holiday-dessert|stock-observation|transit-verse)-.*\"))) or (0*sum by(site)(label_replace(60*rate(traefik_service_requests_total{service=~\"(chinese-artwork|fabpulse|holiday-dessert|stock-observation|transit-verse)-.*\"}[5m]),\"site\",\"$1\",\"service\",\"(chinese-artwork|fabpulse|holiday-dessert|stock-observation|transit-verse)-.*\")))",
           "legendFormat": "{{site}}",
           "datasource": {
             "type": "prometheus",
@@ -696,7 +696,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by(site)(label_replace(rate(traefik_service_request_duration_seconds_sum{service=~\"(chinese-artwork|holiday-dessert|stock-observation|transit-verse)-.*\"}[5m]),\"site\",\"$1\",\"service\",\"(chinese-artwork|holiday-dessert|stock-observation|transit-verse)-.*\")) / (sum by(site)(label_replace(rate(traefik_service_request_duration_seconds_count{service=~\"(chinese-artwork|holiday-dessert|stock-observation|transit-verse)-.*\"}[5m]),\"site\",\"$1\",\"service\",\"(chinese-artwork|holiday-dessert|stock-observation|transit-verse)-.*\"))>0)",
+          "expr": "sum by(site)(label_replace(rate(traefik_service_request_duration_seconds_sum{service=~\"(chinese-artwork|fabpulse|holiday-dessert|stock-observation|transit-verse)-.*\"}[5m]),\"site\",\"$1\",\"service\",\"(chinese-artwork|fabpulse|holiday-dessert|stock-observation|transit-verse)-.*\")) / (sum by(site)(label_replace(rate(traefik_service_request_duration_seconds_count{service=~\"(chinese-artwork|fabpulse|holiday-dessert|stock-observation|transit-verse)-.*\"}[5m]),\"site\",\"$1\",\"service\",\"(chinese-artwork|fabpulse|holiday-dessert|stock-observation|transit-verse)-.*\"))>0)",
           "legendFormat": "{{site}}",
           "datasource": {
             "type": "prometheus",
@@ -1143,8 +1143,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "time()-max by(cronjob)(kube_cronjob_status_last_successful_time{namespace=~\"chinese-artwork|holiday-dessert|stock-observation|transit-verse\"})",
-          "legendFormat": "{{cronjob}}",
+          "expr": "time()-max by(namespace,cronjob)(kube_cronjob_status_last_successful_time{namespace=~\"chinese-artwork|fabpulse|holiday-dessert|stock-observation|transit-verse\"})",
+          "legendFormat": "{{namespace}} {{cronjob}}",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"

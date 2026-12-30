@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - mosquitto.yaml
+
+# 設定改變時名稱也會改變，Broker 會自動重新啟動並套用
+configMapGenerator:
+  - name: mosquitto-config
+    files:
+      - mosquitto.conf

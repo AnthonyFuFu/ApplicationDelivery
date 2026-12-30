@@ -112,7 +112,7 @@ services:
     volumes:
       - ./monitoring/grafana-datasource.yml:/etc/grafana/provisioning/datasources/fabpulse.yml:ro
       - ./monitoring/grafana-dashboards.yml:/etc/grafana/provisioning/dashboards/fabpulse.yml:ro
-      - ../monitoring/dashboards:/var/lib/grafana/dashboards:ro
+      - ../../../platform/monitoring/dashboards/fabpulse.json:/var/lib/grafana/dashboards/fabpulse.json:ro
     depends_on:
       - prometheus
 

@@ -22,7 +22,8 @@
 └── backups/
     ├── holiday-dessert/         MySQL 每日備份（*.sql.gz，保留 14 天）
     ├── chinese-artwork/         SQL Server 每日備份（*.bak，保留 14 天）
-    └── stock-observation/       PostgreSQL 每日備份（*.dump，保留 14 天）
+    ├── stock-observation/       PostgreSQL 每日備份（*.dump，保留 14 天）
+    └── fabpulse/                PostgreSQL 每日備份（*.dump，保留 14 天）
 ```
 
 對應的 PersistentVolume 定義在 [platform/storage/nas-persistent-volumes.yaml](../platform/storage/nas-persistent-volumes.yaml)。
@@ -40,7 +41,7 @@
 | `chinese-artwork/data`（含子資料夾） | 1654:1654 |
 | `stock-observation/videos` | 1000:1000 |
 | `backups/holiday-dessert` | 1000:1000（備份 Job） |
-| `backups/stock-observation` | 1000:1000（備份 Job） |
+| `backups/stock-observation`、`backups/fabpulse` | 1000:1000（備份 Job） |
 | `backups/chinese-artwork` | 10001:10001（SQL Server 程序直接寫入） |
 
 NFS 掛載時 Kubernetes 的 `fsGroup` 不會自動修改擁有者，因此擇一處理：
@@ -52,8 +53,8 @@ NFS 掛載時 Kubernetes 的 `fsGroup` 不會自動修改擁有者，因此擇�
 ```bash
 cd <NAS_EXPORT_ROOT>
 mkdir -p holiday-dessert/upload chinese-artwork/data/upload chinese-artwork/data/dataprotection-keys \
-         stock-observation/videos backups/holiday-dessert backups/chinese-artwork backups/stock-observation
-chown -R 1000:1000   holiday-dessert stock-observation backups/holiday-dessert backups/stock-observation
+         stock-observation/videos backups/holiday-dessert backups/chinese-artwork backups/stock-observation backups/fabpulse
+chown -R 1000:1000   holiday-dessert stock-observation backups/holiday-dessert backups/stock-observation backups/fabpulse
 chown -R 1654:1654   chinese-artwork
 chown -R 10001:10001 backups/chinese-artwork
 chmod -R u+rwX,g+rwX holiday-dessert chinese-artwork stock-observation backups
